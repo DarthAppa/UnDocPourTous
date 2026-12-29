@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+
+const styles = [
+    ['', 'Tous'],
+    ['clap', 'Clap'],
+    ['brawl', 'Brawl'],
+];
+const nombres = [
+    ['0', 'Tous'],
+    ['100', '100 derniers'],
+    ['50', '50 derniers'],
+    ['20', '20 derniers'],
+];
+---
+
+<Base
+    titre="Mes combats Pack ta Small"
+    description="Tes combats classés Pack ta Small V3 : taux de victoire de tes compos, de tes armes et moments qui décident du combat."
+    scripts={['assets/js/pts-combats.js']}
+    noindex
+    cinzel
+>
+    <main class="wrap pt-8 pb-16 flex flex-col gap-8">
+        <nav aria-label="Fil d’Ariane" class="crumbs">
+            <span><a href="index.html">Accueil</a></span>
+            <span><span class="sep" aria-hidden="true">/</span><a href="albion.html">Albion Online</a></span>
+            <span><span class="sep" aria-hidden="true">/</span><a href="pts.html">Pack ta Small</a></span>
+            <span><span class="sep" aria-hidden="true">/</span><span aria-current="page">Mes combats</span></span>
+        </nav>
+
+        <section class="flex flex-col gap-3">
+            <p class="font-mono font-medium text-[11px] text-ptsGold">PACK TA SMALL / V3</p>
+            <h1 class="pts-title text-3xl sm:text-4xl">Mes combats</h1>
+            <p class="text-[15px] leading-[1.65] text-textMuted max-w-[680px]">
+                Ce qui marche pour toi et ce qui te fait perdre, calculé sur tes propres combats classés. Toi seul vois
+                cette page.
+            </p>
+            <noscript><p class="mc-note">Cette page a besoin de JavaScript pour lire tes combats.</p></noscript>
+            <p id="mc-statut" class="text-[14px] text-ptsGoldPale" role="status" aria-live="polite"></p>
+        </section>
+
+        <div id="mc-contenu" class="flex flex-col gap-8" hidden>
+            <div class="mc-filtres">
+                <label id="mc-comptes" class="mc-filtre" hidden
+                    ><span>Compte de jeu</span><select id="mc-compte" class="mc-select"></select></label
+                >
+                <div class="mc-filtre" role="group" aria-label="Style adverse">
+                    <span>Style adverse</span>
+                    <div class="mc-seg">
+                        {
+                            styles.map(([v, nom]) => (
+                                <button type="button" data-filtre="style" data-valeur={v} aria-pressed="false">
+                                    {nom}
+                                </button>
+                            ))
+                        }
+                    </div>
+                </div>
+                <div class="mc-filtre" role="group" aria-label="Combats pris en compte">
+                    <span>Combats</span>
+                    <div class="mc-seg">
+                        {
+                            nombres.map(([v, nom]) => (
+                                <button type="button" data-filtre="nombre" data-valeur={v} aria-pressed="false">
+                                    {nom}
+                                </button>
+                            ))
+                        }
+                    </div>
+                </div>
+            </div>
+            <p id="mc-vide" class="mc-note" hidden>Aucun combat avec ces filtres.</p>
+
+            <div id="mc-corps" class="flex flex-col gap-8">
+                <section class="mc-panneau mc-bilan" aria-labelledby="mc-t-bilan">
+                    <div class="flex flex-col gap-2">
+                        <h2 id="mc-t-bilan" class="pts-title text-2xl">Bilan</h2>
+                        <p id="mc-taux" class="mc-gros"></p>
+                        <p class="text-[14px] text-textMuted">de victoires</p>
+                        <p id="mc-detail" class="mc-note"></p>
+                    </div>
+                    <div id="mc-duels"></div>
+                </section>
+
+                <section class="mc-panneau" aria-labelledby="mc-t-constats">
+                    <h2 id="mc-t-constats" class="pts-title text-2xl">Ce qui fait la différence</h2>
+                    <div id="mc-constats" class="mc-grille"></div>
+                    <p id="mc-flou" class="mc-note"></p>
+                </section>
+
+                <section class="mc-panneau" aria-labelledby="mc-t-compos">
+                    <h2 id="mc-t-compos" class="pts-title text-2xl">Tes compos</h2>
+                    <div id="mc-compos" class="mc-grille"></div>
+                    <p id="mc-compos-note" class="mc-note"></p>
+                </section>
+
+                <section class="mc-panneau" aria-labelledby="mc-t-armes">
+                    <h2 id="mc-t-armes" class="pts-title text-2xl">Tes armes</h2>
+                    <p class="mc-note">
+                        Taux de victoire des combats où l’arme est dans ton équipe. Une arme jouée dans une bonne compo
+                        profite aussi du reste de l’équipe.
+                    </p>
+                    <div id="mc-armes" class="flex flex-col gap-3"></div>
+                </section>
+
+                <section id="mc-adverses" class="mc-panneau" aria-labelledby="mc-t-adverses">
+                    <h2 id="mc-t-adverses" class="pts-title text-2xl">Armes adverses</h2>
+                    <div class="mc-grille">
+                        <div class="flex flex-col gap-2">
+                            <h3 class="font-semibold">Tu perds le plus contre</h3>
+                            <div id="mc-dures"></div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <h3 class="font-semibold">Tu gagnes le plus contre</h3>
+                            <div id="mc-faciles"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mc-panneau" aria-labelledby="mc-t-derniers">
+                    <h2 id="mc-t-derniers" class="pts-title text-2xl">Derniers combats</h2>
+                    <ul id="mc-derniers" class="mc-liste"></ul>
+                </section>
+
+                <section class="mc-panneau" aria-labelledby="mc-t-lire">
+                    <h2 id="mc-t-lire" class="pts-title text-2xl">Comment lire ces chiffres</h2>
+                    <ul class="mc-aide">
+                        <li>
+                            <b>Le point</b> est ton taux de victoire, <b>la barre</b> est la marge d’erreur : ton vrai niveau
+                            est très probablement dedans. Plus tu joues, plus elle rétrécit. Le trait au milieu marque 50 %.
+                        </li>
+                        <li>Un nul compte pour une demi-victoire. Seuls les combats classés sont pris en compte.</li>
+                        <li>
+                            Une différence n’est affichée que si le hasard l’explique mal. Ce n’est pas une preuve : tes
+                            compos et tes adversaires changent en même temps.
+                        </li>
+                        <li>Tes 500 derniers combats sont gardés. L’équipement n’est pas dans les fiches du jeu.</li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </main>
+</Base>
