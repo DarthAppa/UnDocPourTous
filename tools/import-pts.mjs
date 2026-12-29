@@ -194,15 +194,28 @@ function builderMaCollection(t) {
 function separer(corps) {
     const donnees = {};
     const scripts = [];
-    const balisage = corps.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>\n?/g, (_, attrs, code) => {
+    // Lecture balise par balise, sans tenir compte de la casse : rien n'est retiré à l'aveugle
+    const bas = corps.toLowerCase();
+    const morceaux = [];
+    let pos = 0;
+    for (let d = bas.indexOf('<script'); d >= 0; d = bas.indexOf('<script', pos)) {
+        const finOuvrante = bas.indexOf('>', d);
+        const fermante = bas.indexOf('</script', finOuvrante);
+        const finFermante = bas.indexOf('>', fermante);
+        if (finOuvrante < 0 || fermante < 0 || finFermante < 0) throw new Error('script non fermé dans la page');
+        const attrs = corps.slice(d + '<script'.length, finOuvrante);
+        const code = corps.slice(finOuvrante + 1, fermante);
         const json = attrs.match(/^\s*type="application\/json"\s+id="(pts-[a-z]+)"\s*$/);
         if (json) {
             if (json[1] in donnees) throw new Error(`bloc de données ${json[1]} en double`);
             donnees[json[1]] = code;
         } else if (attrs.trim() === '') scripts.push(code);
-        else throw new Error(`script inattendu dans la page : <script${attrs}>`);
-        return '';
-    });
+        else throw new Error(`script inattendu dans la page : ${attrs}`);
+        morceaux.push(corps.slice(pos, d));
+        pos = finFermante + 1;
+        if (corps[pos] === '\n') pos++;
+    }
+    const balisage = morceaux.join('') + corps.slice(pos);
     if (/<script/i.test(balisage)) throw new Error('script restant dans le balisage');
     return { balisage: balisage.trim(), donnees, scripts };
 }
