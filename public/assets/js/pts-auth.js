@@ -474,6 +474,15 @@ export async function mesDonnees() {
     };
 }
 
+// Résumé des combats classés V3 d'un compte, du plus récent au plus ancien (page « Mes combats »)
+export async function mesCombats(playerId) {
+    const sb = await supabase();
+    if (!sb || !playerId) return [];
+    const { data, error } = await sb.rpc('mes_combats', { p_player_id: playerId });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+}
+
 // Collection complète d'un compte (pour le builder « ma collection »)
 export async function maCollection(playerId) {
     const sb = await supabase();

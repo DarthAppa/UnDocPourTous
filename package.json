@@ -22,6 +22,7 @@
     "lint:fix": "eslint . --fix && stylelint \"**/*.css\" --fix",
     "regles": "node tools/regles.mjs",
     "prepare": "simple-git-hooks",
+    "test:combats": "node tools/test-pts-combats.mjs",
     "test:profil": "node tools/test-profil.mjs",
     "test:premium": "node tools/test-premium.mjs",
     "test:connexion": "node tools/test-connexion.mjs",
