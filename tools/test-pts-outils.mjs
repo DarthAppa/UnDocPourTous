@@ -1,8 +1,8 @@
 // Teste les 2 outils Pack ta Small publiés (pages générées par npm run import:pts) :
 // - Sécurité : les pages publiques sont des coquilles vides (aucun texte, donnée ou code réservé) ;
 //   le contenu vient de la table contenus et seul le code dont le hachage est dans la CSP s'exécute.
-// - Encyclopédie : sans chapitre GOAT & Légendes, sans lien vers le builder, aucune erreur JS.
-// - Builder Ma collection : lancé avec la collection DU JOUEUR (lue dans Supabase), jamais celle de l'auteur ;
+// - Encyclopédie V3 : toutes les fiches, explorateur et cartes qui marchent, aucune donnée de l’auteur, aucune erreur JS.
+// - Builder Ma collection (Saison 1) : bandeau « ancienne version », lancé avec la collection DU JOUEUR (lue dans Supabase), jamais celle de l'auteur ;
 //   sans collection, un message explique comment l'envoyer (extension PTS Companion).
 // Usage : npm run test:outils   (captures dans shots/)
 import { chromium } from 'playwright';
@@ -101,16 +101,17 @@ try {
             'contenu réservé à jour pour les deux pages (même version que les coquilles)',
         );
         const e = JSON.stringify(encyclo ?? {});
+        t.verif(/Encyclopédie V3/.test(e) && !/Partie 1/.test(e), 'encyclopédie : version V3');
         t.verif(
-            !/id=\\"pouvoirs\\"|href=\\"#pouvoirs\\"/.test(e),
-            'chapitre GOAT & Légendes retiré (section et sommaire)',
+            Object.keys(encyclo?.donnees ?? {})
+                .sort()
+                .join() === 'pts-cartes,pts-ex,pts-img',
+            'encyclopédie : seulement les données utiles à la page',
         );
-        t.verif(Boolean(encyclo?.donnees?.['pts-gl']), 'données GOAT et Légendes gardées (calculs)');
         t.verif(
-            !['pts-comps', 'pts-tcomps', 'pts-tour'].some((id) => id in (encyclo?.donnees ?? {})),
-            'encyclopédie : compos de l’auteur et données de tournoi retirées',
+            !/245624651600887808|playId|AHOUAHOU|Meta Recruteur|cdn\.discordapp/.test(e),
+            'encyclopédie : ni compte, ni compos de l’auteur',
         );
-        t.verif(!/class=\\"parts\\"|href=\\"pts-builder\.html\\"/.test(e), 'aucun lien vers le builder');
         const b = JSON.stringify(builder ?? {});
         t.verif(!/Builder Tournoi|pts-tcomps|rbuilder/.test(b), 'Builder Tournoi retiré');
         t.verif(
@@ -118,6 +119,7 @@ try {
             'collection de l’auteur absente',
         );
         t.verif(!/window\.claude/.test(b), 'plus d’appel à window.claude');
+        t.verif(/udpt-ancien/.test(b), 'builder : bandeau « ancienne version »');
     }
 
     console.log('\n[accès]');
@@ -185,7 +187,14 @@ try {
             const { p, erreurs, debordement } = await ouvrir('pts-encyclopedie.html', { membres_pts: MEMBRE });
             await p.waitForFunction(() => document.querySelector('#pts-outil .p1'));
             t.verif(p.url().endsWith('pts-encyclopedie.html'), 'encyclopédie ouverte pour un membre vérifié');
-            t.verif(!(await p.$('#pouvoirs')), 'encyclopédie : pas de chapitre GOAT & Légendes');
+            t.verif((await p.$$('#armes article.wf')).length === 78, 'encyclopédie : 78 fiches d’armes');
+            await p.fill('#q', 'anti-heal');
+            await p.click('#styles [data-t="brawl"]');
+            const n = await p.textContent('#count');
+            t.verif(/^[1-9]\d* fiches?$/.test(n), `encyclopédie : explorateur filtré (${n})`);
+            await p.click('#reset');
+            await p.fill('#ccq', 'karjen');
+            t.verif((await p.$$('#ccg .cc')).length === 1, 'encyclopédie : recherche de carte');
             const d = await debordement(vp.width);
             t.verif(d.ok, `encyclopédie : ${texteDebordement(d)}`);
             t.verif(!erreurs.length, `encyclopédie : aucune erreur JS ${erreurs.join(' | ')}`);

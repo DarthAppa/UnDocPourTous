@@ -2,18 +2,18 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fRANOOzKnQHlZR0ZiQny/03mwDV9AkRJ7LUxzrsujSE=' 'sha256-l8KgOuURPD+/0dCHQAxmdACq10am2Htyg1cRULM/LUA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.discordapp.com; connect-src 'self' https://wibfiqtuqfddijjlfscs.supabase.co wss://wibfiqtuqfddijjlfscs.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l9zTqGIbfb39kAPhGKwAYWb4o7ok3zQS7TDfLjkG9hw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.discordapp.com; connect-src 'self' https://wibfiqtuqfddijjlfscs.supabase.co wss://wibfiqtuqfddijjlfscs.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Encyclopédie Pack ta Small — UnDocPourTous</title>
-<meta name="description" content="Encyclopédie complète de Pack ta Small : guide du jeu, armes, synergies, cartes spéciales, Callers, packs, maths des combats et collection complète des cartes.">
+<meta name="description" content="Encyclopédie de Pack ta Small V3 : règles en clair, armes Clap et Brawl avec leurs chiffres, équipement, synergies, cartes spéciales, Callers, coffres, factions, guildes et tournois.">
 <meta property="og:site_name" content="UnDocPourTous">
 <meta property="og:title" content="Encyclopédie Pack ta Small — UnDocPourTous">
-<meta property="og:description" content="Encyclopédie complète de Pack ta Small : guide du jeu, armes, synergies, cartes spéciales, Callers, packs, maths des combats et collection complète des cartes.">
+<meta property="og:description" content="Encyclopédie de Pack ta Small V3 : règles en clair, armes Clap et Brawl avec leurs chiffres, équipement, synergies, cartes spéciales, Callers, coffres, factions, guildes et tournois.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta name="robots" content="noindex">
-<!-- Généré par tools/import-pts.mjs depuis Partie1_Encyclopedie.html : ne pas modifier à la main -->
+<!-- Généré par tools/import-pts.mjs depuis ../Encyclopedie_V3/Encyclopedie_PTS_V3.html : ne pas modifier à la main -->
 <!-- Page vide : le contenu est réservé aux membres vérifiés du serveur Pack ta Small (table contenus, RLS) -->
 <script src="assets/js/adresse.js"></script>
 <script type="module" src="assets/js/entete.js"></script>
@@ -199,95 +199,6 @@ a.sy{text-decoration:none}
 .odef{font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border:1px dashed var(--muted);border-radius:3px;color:var(--muted)}
 .oc.ob-o{border-color:var(--dps);color:var(--dps)}.oc.ob-d{border-color:var(--tank);color:var(--tank)}.oc.ob-e{border-color:var(--sup);color:var(--ink)}
 .opts .op-t .ob{color:var(--panel);font-size:10px}.opts .op-t .odef{font-size:10px;color:var(--muted)}
-/* Builder */
-.builder{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:16px}
-.builder h2{font-size:32px;margin:0}
-.b-lede{color:var(--muted);margin:0;max-width:75ch}
-.b-ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
-.b-box{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.b-lab{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.b-range{display:flex;align-items:center;gap:10px;font-size:14px}
-.b-range input{flex:1;padding:0;accent-color:var(--blood);border:0;background:transparent}
-#bwv{font:700 14px/1 var(--mono);color:var(--blood)}
-.b-act{flex-direction:row;flex-wrap:wrap;align-items:center}
-.b-act .mut{flex-basis:100%;margin:0;font-size:13px}
-button.pri,.b-act button{font:600 13px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:11px 14px;border-radius:4px;cursor:pointer;border:1px solid var(--ink);background:var(--panel);color:var(--ink)}
-button.pri{background:var(--blood);border-color:var(--blood);color:var(--panel)}
-.b-act button.ghost{border:1px dashed var(--line);color:var(--muted);background:transparent}
-.tchips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
-.tchip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;border:1px solid currentColor;font-weight:700}
-.tchip em{font:500 10px/1 var(--mono);text-transform:uppercase;opacity:.8;font-style:normal}
-.tchip.on{background:color-mix(in srgb,currentColor 14%,transparent)}
-.tchip button{border:0;background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
-.tchip.g,.sc-t.g,.cmb.g,em.g{color:var(--gold)}.tchip.b,.sc-t.b,.cmb.b,em.b{color:var(--heal)}.tchip.dbf,.sc-t.dbf,.cmb.dbf,em.dbf{color:var(--blood)}
-.b-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
-.b-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
-.rgrp{display:flex;flex-direction:column;gap:6px;min-width:0}
-.rg-h{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 var(--display);padding-bottom:4px;border-bottom:2px solid currentColor}
-.rg-h span{font:500 12px/1 var(--mono)}
-.slot{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);min-width:0}
-.slot.locked{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
-.slot.offrole{border-style:dashed}
-.slot.empty .sl-main{color:var(--muted);justify-content:center;flex-direction:row;gap:6px;font-size:14px}
-.slot.empty{border-style:dashed}
-.sl-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:0;background:transparent;color:var(--ink);padding:8px 10px;cursor:pointer;font:inherit}
-.sl-n{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sl-s{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
-.plus{font:700 18px/1 var(--mono)}
-.sl-note{font:700 15px/1 var(--mono);padding:0 4px}
-.ic{width:30px;height:30px;flex:none;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:4px;font-size:18px}
-.ic:hover{background:var(--panel);color:var(--ink)}
-.ic[aria-pressed="true"]{color:var(--gold)}
-.wch{font:600 11px/1 var(--mono);padding:3px 5px;border:1px solid currentColor;border-radius:3px}
-.off{font:500 11px/1 var(--mono);padding:3px 5px;border-radius:3px;background:var(--blood);color:var(--panel)}
-.mut{color:var(--muted)}
-.b-sum{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:14px 16px;display:flex;flex-direction:column;gap:10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow:auto}
-.g-top{display:flex;justify-content:space-between;align-items:baseline}
-.g-num{font:800 44px/1 var(--display);color:var(--ink)}.g-num small{font-size:16px;color:var(--muted)}
-.g-bar{display:flex;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px}
-.g-bar i{display:block;height:100%}
-i.gg{background:var(--gold)}i.gb{background:var(--heal)}i.gd{background:var(--blood)}
-.g-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:6px}
-.g-leg span{display:inline-flex;align-items:center;gap:5px}.g-leg i{width:10px;height:10px;border-radius:2px;display:inline-block}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.kpis div{border:1px solid var(--line);border-radius:4px;padding:8px;display:flex;flex-direction:column;gap:4px}
-.kpis span{font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.kpis b{font:700 20px/1 var(--mono)}
-.warnc{color:var(--blood)}
-.tip,.bad{margin:0;font-size:13px;padding:8px 10px;border-radius:4px;border:1px dashed var(--gold)}
-.bad{border-color:var(--blood);color:var(--blood)}
-.sh{margin:6px 0 0;font:700 15px/1 var(--display)}
-.gl,.al,.nl{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:14px}
-.gl li{display:grid;grid-template-columns:minmax(0,1fr) 70px 22px 78px;gap:8px;align-items:center}
-.gn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--gold)}
-.gl b{font:600 13px/1 var(--mono);text-align:right}.gl em{font:500 11px/1 var(--mono);font-style:normal;color:var(--muted);text-align:right}
-.al li{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:4px;border-left:3px solid}
-.al li.pos{border-color:var(--heal)}.al li.neg{border-color:var(--blood)}
-.al b{font:600 13px/1.4 var(--mono)}.al li.pos b{color:var(--heal)}.al li.neg b{color:var(--blood)}
-.nl li{font-size:13px}
-.b-pick{border:2px solid var(--blood);border-radius:6px;background:var(--bg);padding:14px 16px}
-.pk-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.pk-h b{font:700 20px/1 var(--display)}
-.pk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px;max-height:520px;overflow:auto;padding:2px}
-.pk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 11px;cursor:pointer}
-.pk:hover{border-color:var(--blood)}
-.pk-n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pk-note{font:700 14px/1 var(--mono)}.pk-note.offc{color:var(--blood)}
-.pk-d{font:600 12px/1 var(--mono);padding:3px 5px;border-radius:3px}.pk-d.up{background:color-mix(in srgb,var(--heal) 18%,transparent);color:var(--heal)}.pk-d.down{color:var(--muted)}
-.pk-sub,.pk-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
-.pk-tags i{font:500 10px/1 var(--mono);font-style:normal;padding:3px 5px;border-radius:3px;border:1px solid currentColor;opacity:.75}
-.pk-tags i.g{color:var(--gold)}.pk-tags i.b{color:var(--heal)}.pk-tags i.dbf{color:var(--blood)}
-.pk-tags i.hit{opacity:1;background:color-mix(in srgb,currentColor 16%,transparent);font-weight:700}
-.ph{font:700 22px/1 var(--display);margin:6px 0 10px}
-.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
-.prop{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:0}
-.pr-h b{display:block;font:800 20px/1.1 var(--display)}
-.pr-k{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pr-k div{border:1px solid var(--line);border-radius:4px;padding:6px;display:flex;flex-direction:column;gap:3px}
-.pr-k span{font:500 10px/1 var(--mono);text-transform:uppercase;color:var(--muted)}.pr-k b{font:700 18px/1 var(--mono)}
-.pr-r span,.pr-c span{display:inline-block;min-width:64px;font:600 10px/1 var(--mono);text-transform:uppercase;margin-right:6px}
-.prop .pri{margin-top:auto}
-@media (max-width:900px){.b-main{grid-template-columns:minmax(0,1fr)}.b-sum{position:static;max-height:none}}
 /* Synergies */
 .synsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:8px 0 14px}
 .ss{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -498,6 +409,31 @@ i.ob-o{background:var(--dps)}i.ob-d{background:var(--tank)}i.ob-e{background:lin
 .cc-more{margin-top:14px}
 
 
+/* ---------- Ajouts V3 ---------- */
+.mut{color:var(--muted)}
+.wf{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);padding:20px 22px;gap:24px}
+.wf h4 .kch{vertical-align:middle;letter-spacing:.05em;text-transform:uppercase}
+.wf .kill li>span{font-size:15px;font-weight:700;min-width:1.2em}
+.wf .kill small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+.wf .kill b{font-weight:700}
+.wf .facts{gap:5px 14px}
+.engt .facts{font-size:14.5px}
+.cmp{font:700 18px/1 var(--display);margin:16px 0 6px}
+h4.t{color:var(--tank)}h4.s{color:var(--sup)}h4.h{color:var(--heal)}h4.d{color:var(--dps)}
+a.wn{text-decoration:none}a.wn:hover{text-decoration:underline}
+.syf{font-size:12.5px}
+.ob-v{background:var(--heal)}
+.sy .kch{align-self:center}
+a.sy.full:hover{border-color:var(--blood)}
+.cc[data-r="Goat"]{--rc:#C0392B}.cc[data-r="Spéciale"]{--rc:#2F8F83}
+.cc .fl,.cc .gd{font:500 10px/1.35 var(--mono);color:var(--muted)}
+th{white-space:nowrap}
+.box h3{margin-bottom:6px}
+@media (max-width:860px){.wf{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){body{font-size:16px}.explorer,.wf{padding:16px 14px}.wf .kill li{padding:8px 10px;gap:10px}td,th{padding:6px 8px}}
+td.eff{min-width:230px}
+
+
 /* Barre UnDocPourTous (ajoutée par tools/import-pts.mjs) */
 .udpt-bar{max-width:1180px;margin:0 auto;padding:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 13px/1.4 var(--mono);color:var(--muted)}
 .udpt-bar a{color:var(--muted);text-decoration:none}
@@ -507,6 +443,7 @@ i.ob-o{background:var(--dps)}i.ob-d{background:var(--tank)}i.ob-e{background:lin
 /* Correctif : case « Inclure les GOAT et Légendes » écrasée par la règle générale des champs */
 .glt input[type="checkbox"]{width:auto;flex:0 0 auto;padding:0;margin:0;accent-color:var(--blood)}
 #pts-coll-etat a{color:var(--ink);text-decoration:underline}
+.udpt-ancien{max-width:1180px;margin:0 auto 24px;padding:12px 16px;border:1px solid var(--gold);border-left-width:5px;border-radius:6px;background:var(--panel)}
 /* Coquille publique (contenu chargé après la connexion par pts-outil.js) */
 #pts-outil{display:contents}
 .udpt-etat{max-width:1180px;margin:24px auto;padding:0 16px;font:500 15px/1.5 var(--body);color:var(--muted)}
@@ -523,6 +460,6 @@ i.ob-o{background:var(--dps)}i.ob-d{background:var(--tank)}i.ob-e{background:lin
 </nav>
 <p id="pts-outil-etat" class="udpt-etat" role="status" aria-live="polite">Chargement de l’outil…</p>
 <noscript><p class="udpt-etat">Cet outil est réservé aux membres du serveur Pack ta Small : active JavaScript, puis <a href="pts.html">connecte-toi avec Discord</a>.</p></noscript>
-<div id="pts-outil" data-slug="pts-encyclopedie-2a0803d36bfa" data-parts="3" data-csp-scripts="sha256-fRANOOzKnQHlZR0ZiQny/03mwDV9AkRJ7LUxzrsujSE= sha256-l8KgOuURPD+/0dCHQAxmdACq10am2Htyg1cRULM/LUA="></div>
+<div id="pts-outil" data-slug="pts-encyclopedie-b52742957aaf" data-parts="1" data-csp-scripts="sha256-l9zTqGIbfb39kAPhGKwAYWb4o7ok3zQS7TDfLjkG9hw="></div>
 </body>
 </html>

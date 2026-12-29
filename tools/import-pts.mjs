@@ -11,9 +11,9 @@
 //   après la connexion et n'exécute le code que si son hachage figure dans la CSP de la page (data-csp-scripts).
 //   Le slug contient une empreinte du contenu : publier une nouvelle version ne casse pas la page en ligne.
 //   Après chaque import : npm run publier:pts AVANT de fusionner la pull request.
-// - Encyclopédie (Partie 1) : sans le chapitre « GOAT & Légendes » (les données restent, elles servent aux
-//   calculs), sans lien vers le builder, sans les compos et données de tournoi de l'auteur (inutilisées).
-// - Builder Ma collection (Partie 3, builder 1 seulement) : la collection n'est PLUS écrite dans la page.
+// - Encyclopédie V3 : construite dans ../1_PTS/Encyclopedie_V3 par outils/construire.py (rien à retirer ici).
+// - Builder Ma collection de la SAISON 1 (Partie 3, avec un bandeau « ancienne version » : la version V3 attend
+//   que PTS Companion lise le nouveau jeu, builder 1 seulement) : la collection n'est PLUS écrite dans la page.
 //   Chaque membre voit SES cartes, lues dans Supabase (envoyées par l'extension PTS Companion) par
 //   pts-ma-collection.js, qui lance ensuite le builder. Le Builder Tournoi et le Builder général ne sont pas publiés.
 import { createHash } from 'node:crypto';
@@ -30,14 +30,14 @@ const TAILLE_PART = 1_000_000; // caractères par ligne de la table contenus (pu
 
 const OUTILS = [
     {
-        source: 'Partie1_Encyclopedie.html',
+        source: '../Encyclopedie_V3/Encyclopedie_PTS_V3.html',
         cible: 'public/pts-encyclopedie.html',
         slug: 'pts-encyclopedie',
         nom: 'Encyclopédie',
         titre: 'Encyclopédie Pack ta Small',
         description:
-            'Encyclopédie complète de Pack ta Small : guide du jeu, armes, synergies, cartes spéciales, Callers, packs, maths des combats et collection complète des cartes.',
-        transformer: encyclopedie,
+            'Encyclopédie de Pack ta Small V3 : règles en clair, armes Clap et Brawl avec leurs chiffres, équipement, synergies, cartes spéciales, Callers, coffres, factions, guildes et tournois.',
+        transformer: encyclopedieV3,
     },
     {
         source: 'Partie3_Builders_tryhard.html',
@@ -80,15 +80,15 @@ const retirerLigne = (t, re, quoi) => remplacer(t, new RegExp(`[ \\t]*${re.sourc
 const retirerNavParties = (t) =>
     remplacer(t, /<nav class="parts"[\s\S]*?<\/nav>\r?\n?/, '', 'navigation entre les parties');
 
-function encyclopedie(t) {
-    t = retirerNavParties(t);
-    t = retirerLigne(t, /<a class="lc" href="#pouvoirs">/, 'sommaire GOAT & Légendes');
-    t = retirerBloc(t, '<section id="pouvoirs">', '</section>', 'chapitre GOAT & Légendes');
-    // Compos de l'auteur et données de tournoi : jamais lues par l'encyclopédie, retirées
-    for (const id of ['pts-comps', 'pts-tcomps', 'pts-tour'])
-        t = retirerBloc(t, `<script type="application/json" id="${id}">`, '</script>', `données ${id}`);
-    if (/pts-comps|pts-tcomps|pts-tour/.test(t))
-        throw new Error('compos ou tournoi encore utilisés par l’encyclopédie');
+// Encyclopédie V3 : déjà prête pour le site, on retire seulement l'en-tête du fichier autonome
+function encyclopedieV3(t) {
+    t = remplacer(
+        t,
+        /^<!DOCTYPE html>\n<html lang="fr">\n<meta charset="utf-8">\n<meta name="viewport"[^>]*>\n/,
+        '',
+        'en-tête du fichier',
+    );
+    if (!t.includes('Encyclopédie V3')) throw new Error('la source n’est pas l’encyclopédie V3');
     return t;
 }
 
@@ -100,6 +100,14 @@ function builderMaCollection(t) {
         /<p class="lede">Deux builders[\s\S]*?<\/p>/,
         '<p class="lede">Le builder qui ne travaille qu’avec <b>tes</b> cartes : ta collection est lue dans ton compte, envoyée par l’extension PTS Companion. Il utilise les maths mesurées sur les replays (contrôles, rendement des armes, structure).</p>',
         'chapeau',
+    );
+
+    // Bandeau « ancienne version » (la V3 du jeu est sortie le 26/12/2026)
+    t = remplacer(
+        t,
+        '<div class="wrap',
+        '<p class="udpt-ancien" role="note"><b>Ancienne version.</b> Ce builder suit les règles de la Saison 1 : ses compos et ses calculs ne valent plus pour la V3 du jeu. La version V3 arrive. En attendant, tout est expliqué dans l’<a href="pts-encyclopedie.html">encyclopédie V3</a>.</p>\n<div class="wrap',
+        'bandeau ancienne version',
     );
 
     // Builder Tournoi : sommaire, section HTML, données et code retirés
@@ -220,6 +228,7 @@ const CSS_BARRE = `
 /* Correctif : case « Inclure les GOAT et Légendes » écrasée par la règle générale des champs */
 .glt input[type="checkbox"]{width:auto;flex:0 0 auto;padding:0;margin:0;accent-color:var(--blood)}
 #pts-coll-etat a{color:var(--ink);text-decoration:underline}
+.udpt-ancien{max-width:1180px;margin:0 auto 24px;padding:12px 16px;border:1px solid var(--gold);border-left-width:5px;border-radius:6px;background:var(--panel)}
 /* Coquille publique (contenu chargé après la connexion par pts-outil.js) */
 #pts-outil{display:contents}
 .udpt-etat{max-width:1180px;margin:24px auto;padding:0 16px;font:500 15px/1.5 var(--body);color:var(--muted)}
