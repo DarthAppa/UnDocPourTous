@@ -5,6 +5,7 @@
 // une ligne modifiée dans la base ne peut rien exécuter d'autre.
 // Exporte `pret` : promesse résolue à true quand l'outil est affiché (false si renvoi vers pts.html).
 import { etat, chargerContenu, surveillerInactivite } from './pts-auth.js';
+import { compter } from './visites.js';
 
 const VERROU = 'pts.html?verrou=1';
 const zone = document.getElementById('pts-outil');
@@ -119,6 +120,7 @@ async function charger() {
     }
     dire('');
     surveillerInactivite();
+    compter(slug.startsWith('pts-builder') ? 'builder' : 'encyclopedie');
     return true;
 }
 

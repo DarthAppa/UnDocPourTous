@@ -474,6 +474,18 @@ export async function mesDonnees() {
     };
 }
 
+// Totaux de connexions (page « Statistiques ») ; null si le compte n'est pas administrateur
+export async function mesStatistiques() {
+    const { sb, session } = await sessionCourante();
+    if (!session) return null;
+    const { data, error } = await sb.rpc('mes_statistiques');
+    if (error) {
+        if (error.code === '42501') return null;
+        throw error;
+    }
+    return data && !Array.isArray(data) ? data : null;
+}
+
 // Résumé des combats classés V3 d'un compte, du plus récent au plus ancien (page « Mes combats »)
 export async function mesCombats(playerId) {
     const sb = await supabase();

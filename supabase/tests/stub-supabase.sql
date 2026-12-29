@@ -24,7 +24,8 @@ grant usage on schema auth to anon, authenticated, service_role;
 create table if not exists auth.users (
     id uuid primary key,
     email text,
-    raw_user_meta_data jsonb
+    raw_user_meta_data jsonb,
+    created_at timestamptz default now()
 );
 
 -- Comme Supabase : lit le « sub » du JWT posé par PostgREST dans la transaction.

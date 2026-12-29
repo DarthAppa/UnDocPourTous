@@ -33,6 +33,7 @@ for (const [script, nom] of [
     ['test:pts', 'Tests verrou PTS'],
     ['test:outils', 'Tests outils PTS (Encyclopédie, Builder Ma collection)'],
     ['test:combats', 'Tests page Mes combats (Pack ta Small)'],
+    ['test:visites', 'Tests compteur de connexions et statistiques'],
     ['test:profil', 'Tests page Mon profil'],
     ['test:premium', 'Tests contenu Premium et paiement'],
     ['test:connexion', 'Tests fenêtre de connexion / inscription'],
