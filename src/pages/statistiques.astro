@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+    titre="Statistiques"
+    description="Statistiques de visite d’UnDocPourTous, réservées à l’éditeur du site."
+    scripts={['assets/js/statistiques.js']}
+    noindex
+>
+    <main class="wrap pt-8 pb-16 flex flex-col gap-8">
+        <nav aria-label="Fil d’Ariane" class="crumbs">
+            <span><a href="index.html">Accueil</a></span>
+            <span><span class="sep" aria-hidden="true">/</span><span aria-current="page">Statistiques</span></span>
+        </nav>
+        <section class="flex flex-col gap-3">
+            <h1 class="text-3xl sm:text-4xl font-semibold">Statistiques</h1>
+            <p id="st-statut" class="text-[14px] text-textMuted" role="status" aria-live="polite"></p>
+            <noscript><p class="mc-note">Cette page a besoin de JavaScript.</p></noscript>
+        </section>
+
+        <div id="st-contenu" class="flex flex-col gap-8" hidden>
+            <section class="mc-panneau" aria-labelledby="st-t-total">
+                <h2 id="st-t-total" class="text-xl font-semibold">Connexions au site</h2>
+                <p id="st-total" class="mc-gros"></p>
+                <p id="st-total-note" class="mc-note"></p>
+                <dl class="st-chiffres">
+                    <div><dt>Pages ouvertes, rechargements compris</dt><dd id="st-ouvertures"></dd></div>
+                </dl>
+            </section>
+            <section class="mc-panneau" aria-labelledby="st-t-jours">
+                <h2 id="st-t-jours" class="text-xl font-semibold">Jour par jour</h2>
+                <p class="mc-note">
+                    Nombre de connexions par jour : une arrivée sur la page, ou un retour après 30 minutes. Recharger la page
+                    ne compte pas.
+                </p>
+                <div class="st-defile" tabindex="0" role="group" aria-label="Tableau des connexions">
+                    <table class="st-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Jour</th>
+                                <th scope="col">Tout le site</th>
+                                <th scope="col">Accueil</th>
+                                <th scope="col">Pack ta Small</th>
+                                <th scope="col">Encyclopédie</th>
+                                <th scope="col">Builder</th>
+                                <th scope="col">Mes combats</th>
+                            </tr>
+                        </thead>
+                        <tbody id="st-jours"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</Base>

@@ -3,6 +3,7 @@
 // que les combats du compte connecté (RLS). Tout est écrit en texte (jamais innerHTML) : les noms viennent du jeu.
 import { etat, mesDonnees, mesCombats, surveillerInactivite } from './pts-auth.js';
 import { PEU, taux, compos, constats, mesArmes, armesAdverses } from './pts-combats-calcul.js';
+import { compter } from './visites.js';
 
 const $ = (id) => document.getElementById(id);
 const statut = $('mc-statut');
@@ -309,6 +310,7 @@ async function demarrer() {
             return;
         }
         surveillerInactivite();
+        compter('combats');
         const d = await mesDonnees();
         const comptes = [...(d?.comptes || [])].sort((a, b) => ((a.last_sync || '') < (b.last_sync || '') ? 1 : -1));
         document.querySelectorAll('[data-filtre]').forEach((b) =>

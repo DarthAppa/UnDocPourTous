@@ -4,7 +4,7 @@
 // applique la migration deux fois (elle doit être rejouable), joue les cas puis supprime la base.
 // Il faut un rôle superutilisateur (créer une base, des rôles anon/authenticated/service_role).
 import pg from 'pg';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 const URL_BASE = process.env.DATABASE_URL;
@@ -15,7 +15,12 @@ if (!URL_BASE) {
 
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const STUB = lire('supabase/tests/stub-supabase.sql');
-const MIGRATION = lire('supabase/migrations/20261013120000_securite_premium_profil.sql');
+// Toutes les migrations, dans l'ordre
+const MIGRATION = readdirSync(new URL('../supabase/migrations/', import.meta.url))
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .map((f) => lire(`supabase/migrations/${f}`))
+    .join('\n');
 
 let echecs = 0;
 let reussites = 0;
@@ -341,6 +346,63 @@ try {
         ])) === '23514',
         'statut d’abonnement inconnu refusé',
     );
+
+    console.log('\n[compteur de visites]');
+    {
+        const VISITE = 'select public.compter_visite($1, $2, $3)';
+        const STATS = 'select public.mes_statistiques() as s';
+        await sql('insert into public.administrateurs values ($1) on conflict do nothing', [B]);
+        // Compter vraiment (transaction validée), avec le rôle de l'API
+        const compter = async (role, ...args) => {
+            await c.query('begin');
+            await c.query(`set local role ${role}`);
+            await c.query(VISITE, args);
+            await c.query('commit');
+        };
+        await compter('anon', 'accueil', true, true);
+        await compter('authenticated', 'builder', true, false);
+        await compter('anon', 'accueil', null, null);
+        const v = Object.fromEntries(
+            (await sql('select page, ouvertures, connexions from public.visites')).rows.map((r) => [
+                r.page,
+                [r.ouvertures, r.connexions].join('/'),
+            ]),
+        );
+        verif(v.site === '3/1' && v.accueil === '2/1' && v.builder === '1/1', 'ouvertures et connexions comptées');
+        verif((await codeErreur('anon', null, VISITE, ['pirate', true, true])) === '22023', 'page inconnue refusée');
+        verif(
+            (await codeErreur('anon', null, VISITE, ['site', true, true])) === '22023',
+            'total du site non modifiable',
+        );
+        await sql("update public.visites set ouvertures = 20000 where page = 'accueil'");
+        await compter('anon', 'accueil', true, false);
+        verif(
+            (await sql("select ouvertures from public.visites where page = 'accueil'")).rows[0].ouvertures === 20000,
+            'plafond par jour respecté',
+        );
+        for (const role of ['anon', 'authenticated']) {
+            const uid = role === 'anon' ? null : C;
+            const codes = [];
+            for (const q of [
+                'select * from public.visites',
+                'delete from public.visites',
+                'select * from public.administrateurs',
+                `insert into public.administrateurs values ('${C}')`,
+            ])
+                codes.push(await codeErreur(role, uid, q));
+            verif(
+                codes.every((x) => x === DROIT_REFUSE),
+                `${role} : tables visites et administrateurs fermées`,
+            );
+            verif((await codeErreur(role, uid, STATS)) === DROIT_REFUSE, `${role} : statistiques refusées`);
+        }
+        const s = (await lignes('authenticated', B, STATS))[0].s;
+        verif(
+            s.depart === 142 && s.connexions === 1 && s.visites.length === 3,
+            'administrateur : totaux et connexions par jour',
+        );
+        verif(!JSON.stringify(s).includes('@'), 'statistiques : aucun e-mail');
+    }
 
     console.log('\n[suppression du compte]');
     await sql('delete from auth.users where id = $1', [A]);

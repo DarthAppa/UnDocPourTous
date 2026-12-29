@@ -29,4 +29,4 @@ export const HEBERGEUR = {
 };
 
 // Date de dernière mise à jour des pages légales
-export const MAJ_LEGAL = '14 octobre 2026';
+export const MAJ_LEGAL = '29 décembre 2026';
