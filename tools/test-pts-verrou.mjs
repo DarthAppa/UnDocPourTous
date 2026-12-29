@@ -110,7 +110,7 @@ try {
         );
         await p.screenshot({ path: `shots/pts-debloque-${vp.nom}.png`, fullPage: true });
 
-        // 3b. Données PTS du joueur (collection + replays) affichées une fois connecté
+        // 3b. Données PTS du joueur (collection + combats) affichées une fois connecté
         await p.evaluate(async () =>
             (await import('/assets/js/pts-page.js')).appliquer({
                 connecte: true,
@@ -122,15 +122,17 @@ try {
                     collections: [],
                     nbCartes: 308,
                     majCollection: '2026-10-12T10:00:00Z',
-                    nbReplays: 59,
+                    nbCombats: 59,
                 },
             }),
         );
         await p.waitForTimeout(200);
         const donnees = await p.textContent('#pts-donnees');
         verif(
-            (await p.isVisible('#pts-donnees')) && donnees.includes('308 cartes') && donnees.includes('Replays : 59'),
-            'connecté : collection et replays du joueur affichés',
+            (await p.isVisible('#pts-donnees')) &&
+                donnees.includes('308 cartes') &&
+                donnees.includes('Combats V3 : 59'),
+            'connecté : collection et combats du joueur affichés',
         );
         await p.screenshot({ path: `shots/pts-donnees-${vp.nom}.png`, fullPage: false });
 
