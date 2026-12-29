@@ -449,16 +449,17 @@ function cacherAvertissement() {
 }
 
 // ---------- Données PTS du joueur (envoyées par l'extension PTS Companion) ----------
-// Uniquement sa collection et ses replays : la base ne laisse lire que ses propres lignes (RLS).
+// Uniquement sa collection et ses combats : la base ne laisse lire que ses propres lignes (RLS).
 export async function mesDonnees() {
     const sb = await supabase();
     if (!sb) return null;
-    const [comptes, collections, replays] = await Promise.all([
+    const [comptes, collections, replays, combats] = await Promise.all([
         sb.from('pts_accounts').select('player_id, username, last_sync'),
         sb.from('collections').select('player_id, n_cards, updated_at'),
-        sb.from('replay_uploads').select('match_id', { count: 'exact', head: true }),
+        sb.from('replay_uploads').select('match_id', { count: 'exact', head: true }), // Saison 1
+        sb.from('combats_v3').select('match_id', { count: 'exact', head: true }),
     ]);
-    if (comptes.error || collections.error || replays.error) throw new Error('lecture_impossible');
+    if (comptes.error || collections.error || replays.error || combats.error) throw new Error('lecture_impossible');
     return {
         comptes: comptes.data,
         collections: collections.data,
@@ -469,6 +470,7 @@ export async function mesDonnees() {
                 .sort()
                 .pop() || null,
         nbReplays: replays.count || 0,
+        nbCombats: combats.count || 0,
     };
 }
 

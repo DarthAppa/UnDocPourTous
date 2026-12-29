@@ -2,8 +2,8 @@
 // - Sécurité : les pages publiques sont des coquilles vides (aucun texte, donnée ou code réservé) ;
 //   le contenu vient de la table contenus et seul le code dont le hachage est dans la CSP s'exécute.
 // - Encyclopédie V3 : toutes les fiches, explorateur et cartes qui marchent, aucune donnée de l’auteur, aucune erreur JS.
-// - Builder Ma collection (Saison 1) : bandeau « ancienne version », lancé avec la collection DU JOUEUR (lue dans Supabase), jamais celle de l'auteur ;
-//   sans collection, un message explique comment l'envoyer (extension PTS Companion).
+// - Builder V3 : lancé avec la collection DU JOUEUR (lue dans Supabase), jamais celle de l'auteur ;
+//   sans collection, ou avec une collection de la Saison 1, un message explique comment l'envoyer (PTS Companion 0.3).
 // Usage : npm run test:outils   (captures dans shots/)
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -17,38 +17,48 @@ const t = compteur();
 
 const maintenant = new Date().toISOString();
 const MEMBRE = { user_id: 'u1', membre: true, verifie_le: maintenant };
-// Collection telle que l'extension la lit sur packtasmall.fr (identifiants et armes du site)
+// Collection inventée, au format envoyé par PTS Companion 0.3 (30 joueurs, les deux styles)
+const ARMES = {
+    clap: { Tank: 'heavy_mace', Support: 'locus', Heal: 'sancti', DPS: 'realm', Caller: 'hoj' },
+    brawl: { Tank: 'mace_1h', Support: 'ent', Heal: 'redemption', DPS: 'galatines', Caller: 'golem' },
+};
+const carte = (style, role, i, plus = {}) => ({
+    id: `${style}-${role}-${i}`.toLowerCase(),
+    name: `TEST ${style} ${role} ${i}`.toUpperCase(),
+    overall: 70 + i,
+    role,
+    variant: 'base',
+    fightStyle: style,
+    weapon: ARMES[style][role],
+    exemplaires: 1,
+    fill: { tank: 50, support: 50, heal: 50, dps: 50 },
+    guilds: [`Guilde ${i % 3}`],
+    card: { stats: { vision: 70 + i, reactivite: 71, mecaniques: 72, constance: 73 } },
+    ...plus,
+});
+const CARTES = ['clap', 'brawl'].flatMap((style) => [
+    ...[...Array(5).keys()].map((i) => carte(style, 'Tank', i)),
+    ...[...Array(5).keys()].map((i) => carte(style, 'Support', i)),
+    ...[...Array(5).keys()].map((i) => carte(style, 'Heal', i)),
+    ...[...Array(9).keys()].map((i) => carte(style, 'DPS', i, i ? {} : { weapon: 'arme-du-futur' })),
+    carte(style, 'Caller', 9, { variant: 'caller', callerStats: { macro: 80, micro: 80, mental: 80, motivation: 80 } }),
+]);
 const COLLECTION = {
+    player_id: '123456',
+    updated_at: '2026-12-29T20:00:00Z',
+    meta: { _format: 3, 'clap-tank-4': { niveau: 2, note: 79, stats: [80, 81, 82, 83] } },
+    // Une carte illisible et un nom piégé : ignorée pour l'une, affiché en texte pour l'autre
+    roster: [
+        ...CARTES,
+        { id: 'cassee', name: 'CASSEE', overall: 'x' },
+        carte('clap', 'Tank', 8, { name: '<img src=x onerror=window.__xss=1>' }),
+    ],
+};
+const COLLECTION_S1 = {
     player_id: '123456',
     updated_at: '2026-10-14T08:00:00Z',
     meta: {},
-    roster: [
-        { id: 'fannch', role: 'dps', weapon1: 'brim', weapon2: 'hellfire', overall: 87 },
-        {
-            id: 'carumba',
-            playerKey: 'carumba',
-            variant: 'base',
-            role: 'heal',
-            weapon: 'sancti',
-            weapon2: 'damnation',
-            overall: 86,
-        },
-        {
-            id: 'heisty-joker',
-            playerKey: 'heisty',
-            variant: 'joker',
-            role: 'tank',
-            weapon: 'heavy_mace',
-            weapon2: 'realm',
-            overall: 81,
-            jokerCollectif: 1,
-        },
-        { id: 'friix', role: 'tank', weapon1: 'greathammer', weapon2: 'heavy_mace', overall: 85 },
-        { id: 'simonlemalicieux', role: 'support', weapon1: 'ent', weapon2: 'rift', overall: 85 },
-        { id: 'arobass-fillall', role: 'tank', overall: 86 },
-        { id: 'mamouth-caller', role: 'caller', weapon1: 'hoj', weapon2: 'golem', overall: 84 },
-        { id: 'carte-inconnue-xyz', role: 'dps', overall: 70 },
-    ],
+    roster: [{ id: 'fannch', role: 'dps', weapon1: 'brim', overall: 87 }],
 };
 
 // Contenu réservé préparé par npm run import:pts (contenus-prives/, absent en CI : tests fonctionnels ignorés)
@@ -113,13 +123,11 @@ try {
             'encyclopédie : ni compte, ni compos de l’auteur',
         );
         const b = JSON.stringify(builder ?? {});
-        t.verif(!/Builder Tournoi|pts-tcomps|rbuilder/.test(b), 'Builder Tournoi retiré');
+        t.verif(/Builder V3/.test(b) && !/Saison 1|udpt-ancien/.test(b), 'builder : version V3, sans bandeau');
         t.verif(
-            builder?.donnees?.['pts-coll'] === '[]' && !/SEBASTIEN\\",98,\\"economist/.test(b),
+            builder?.donnees?.['pts-coll'] === '{"cards":[]}' && !/245624651600887808|callerStats\\":\{/.test(b),
             'collection de l’auteur absente',
         );
-        t.verif(!/window\.claude/.test(b), 'plus d’appel à window.claude');
-        t.verif(/udpt-ancien/.test(b), 'builder : bandeau « ancienne version »');
     }
 
     console.log('\n[accès]');
@@ -213,28 +221,37 @@ try {
             );
             const etat = await p.textContent('#pts-coll-etat');
             t.verif(
-                etat.includes('7 cartes') && etat.includes('1 carte(s)'),
-                `builder : collection du joueur chargée (7 cartes reconnues, 1 ignorée) — « ${etat.trim()} »`,
+                etat.includes(`${CARTES.length + 1} cartes`) && /29 décembre/.test(etat),
+                `builder : collection du joueur chargée, carte illisible ignorée — « ${etat.trim()} »`,
             );
-            t.verif(await p.isVisible('#qbuilder'), 'builder : affiché une fois la collection chargée');
-            const coll = await p.evaluate(() => JSON.parse(document.getElementById('pts-coll').textContent));
-            t.verif(
-                coll.some((c) => c[0] === 'FANNCH' && c[1] === 87 && c[3].join() === 'BRIMSTONE,HELLFIRE') &&
-                    coll.some((c) => c[0] === 'AROBASS' && c[2] === 'fillall') &&
-                    coll.some(
-                        (c) =>
-                            c[0] === 'HEISTY' &&
-                            c[2] === 'joker' &&
-                            c[4] === 1 &&
-                            c[3].join() === 'HEAVY MACE,REALMBREAKER',
-                    ),
-                'builder : cartes converties (nom, note, variante, armes du site)',
-            );
-            await p.click('#qbopt');
-            await p.waitForFunction(() => document.getElementById('qbprop').textContent.trim().length > 0, null, {
-                timeout: 30000,
+            t.verif(await p.isVisible('#builder'), 'builder : affiché une fois la collection chargée');
+            await p.click('#opti');
+            await p.waitForFunction(() => document.querySelectorAll('#props .prop').length === 3, null, {
+                timeout: 60000,
             });
-            t.verif(true, 'builder : l’optimiseur propose des compos avec la collection du joueur');
+            t.verif(true, 'builder : l’optimiseur propose 3 compos avec la collection du joueur');
+            await p.screenshot({ path: `shots/pts-builder-${vp.nom}-compos.png`, fullPage: true });
+            await p.click('#props .prop button');
+            t.verif(
+                (await p.$$('#terrain .pl:not(.vide)')).length === 20,
+                'builder : compo de 20 posée sur le terrain',
+            );
+            await p.click('#style [data-s="brawl"]');
+            await p.click('#trous');
+            await p.waitForFunction(() => document.querySelectorAll('#terrain .pl:not(.vide)').length === 20, null, {
+                timeout: 60000,
+            });
+            t.verif(true, 'builder : Brawl, « Compléter » remplit les 20 places');
+            await p.reload({ waitUntil: 'networkidle' });
+            await p.waitForFunction(() => document.querySelectorAll('#terrain .pl:not(.vide)').length === 20);
+            const memoire = await p.evaluate(() =>
+                Object.keys(localStorage).filter((k) => k.startsWith('pts-builder-v3')),
+            );
+            t.verif(
+                memoire.join() === 'pts-builder-v3-123456',
+                'builder : compo gardée après rechargement, par compte de jeu',
+            );
+            t.verif(!(await p.evaluate(() => window.__xss)), 'builder : un nom piégé reste du texte');
             const d = await debordement(vp.width);
             t.verif(d.ok, `builder : ${texteDebordement(d)}`);
             t.verif(!erreurs.length, `builder : aucune erreur JS ${erreurs.join(' | ')}`);
@@ -242,17 +259,22 @@ try {
             await p.close();
         }
 
-        // Builder sans collection synchronisée
-        {
-            const { p, erreurs } = await ouvrir('pts-builder.html', { membres_pts: MEMBRE });
+        // Builder sans collection, ou avec une collection de la Saison 1
+        for (const [nom, tables, attendu] of [
+            ['sans collection', {}, 'pas encore là'],
+            ['collection de la Saison 1', { collections: COLLECTION_S1 }, 'Saison 1'],
+        ]) {
+            const { p, erreurs } = await ouvrir('pts-builder.html', { membres_pts: MEMBRE, ...tables });
             await p.waitForFunction(() =>
                 document.getElementById('pts-coll-etat').textContent.includes('PTS Companion'),
             );
+            const etat = await p.textContent('#pts-coll-etat');
+            const zip = await p.getAttribute('#pts-coll-etat a', 'href');
             t.verif(
-                !(await p.isVisible('#qbuilder')),
-                'sans collection : builder masqué, message PTS Companion affiché',
+                !(await p.isVisible('#builder')) && etat.includes(attendu) && zip.endsWith('pts-companion-0.3.0.zip'),
+                `${nom} : builder masqué, lien vers PTS Companion 0.3`,
             );
-            t.verif(!erreurs.length, `sans collection : aucune erreur JS ${erreurs.join(' | ')}`);
+            t.verif(!erreurs.length, `${nom} : aucune erreur JS ${erreurs.join(' | ')}`);
             await p.close();
         }
     }

@@ -60,7 +60,7 @@ export function appliquer(e) {
     }
 }
 
-// Collection et replays envoyés par l'extension PTS Companion (rien d'autre)
+// Collection et combats envoyés par l'extension PTS Companion (rien d'autre)
 const blocDonnees = document.getElementById('pts-donnees');
 async function afficherDonnees(e) {
     if (!blocDonnees) return;
@@ -75,7 +75,7 @@ async function afficherDonnees(e) {
         const d = e.donnees || (await mesDonnees());
         if (!d || !d.comptes.length) {
             txt.innerHTML =
-                'Aucune donnée PTS pour l’instant. Installe <b>PTS Companion</b> (<a href="telechargements/pts-companion-0.2.0.zip" download>télécharger l’extension</a>) puis ouvre packtasmall.fr : ta collection et tes replays seront récupérés à chaque connexion au site.';
+                'Aucune donnée PTS pour l’instant. Installe <b>PTS Companion</b> (<a href="telechargements/pts-companion-0.3.0.zip" download>télécharger l’extension</a>) puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.';
             return;
         }
         const maj = d.majCollection
@@ -87,8 +87,8 @@ async function afficherDonnees(e) {
               })
             : '—';
         const nbCartes = Number(d.nbCartes) || 0; // nombres forcés : rien d'externe n'est injecté en HTML
-        const nbReplays = Number(d.nbReplays) || 0;
-        txt.innerHTML = `Collection : <b>${nbCartes} cartes</b> (mise à jour le ${maj}) · Replays : <b>${nbReplays}</b>`;
+        const nbCombats = Number(d.nbCombats) || 0;
+        txt.innerHTML = `Collection : <b>${nbCartes} cartes</b> (mise à jour le ${maj}) · Combats V3 : <b>${nbCombats}</b>`;
     } catch {
         txt.textContent = 'Impossible de lire tes données PTS pour le moment.';
     }

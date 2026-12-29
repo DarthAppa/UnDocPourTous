@@ -51,6 +51,7 @@ async function ouvrir(
                 collections: [{ player_id: '1', n_cards: 308, updated_at: '2026-10-12T10:00:00Z' }],
                 pts_accounts: [{ player_id: '1', username: 'Apparance' }],
                 replay_uploads: [{ match_id: 'a' }, { match_id: 'b' }],
+                combats_v3: [{ match_id: 'c' }],
             },
             rpc: { mon_acces: acces },
         },
@@ -112,8 +113,8 @@ try {
             );
             t.verif((await txt('pts-statut')).startsWith('Membre vérifié'), 'Pack ta Small : membre vérifié le …');
             t.verif(
-                (await txt('pts-donnees')).includes('308 cartes') && (await txt('pts-donnees')).includes('Replays : 2'),
-                'Mes données PTS : collection et replays',
+                /308 cartes.*Combats V3 : 1 · Replays de la Saison 1 : 2/.test(await txt('pts-donnees')),
+                'Mes données PTS : collection, combats V3 et replays de la Saison 1',
             );
             t.verif(
                 (await p.textContent('.btn-login')).includes('Mon profil') &&

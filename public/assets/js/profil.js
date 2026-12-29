@@ -112,11 +112,11 @@ async function afficherDonneesPts() {
         const d = await mesDonnees();
         if (!d || !d.comptes.length) {
             el.textContent =
-                'Aucune donnée PTS pour l’instant. Installe PTS Companion puis ouvre packtasmall.fr : ta collection et tes replays seront récupérés à chaque connexion au site.';
+                'Aucune donnée PTS pour l’instant. Installe PTS Companion puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.';
             return;
         }
         const maj = d.majCollection ? dateFr(d.majCollection) : '—';
-        el.textContent = `Collection : ${Number(d.nbCartes) || 0} cartes (mise à jour le ${maj}) · Replays : ${Number(d.nbReplays) || 0}`;
+        el.textContent = `Collection : ${Number(d.nbCartes) || 0} cartes (mise à jour le ${maj}) · Combats V3 : ${Number(d.nbCombats) || 0} · Replays de la Saison 1 : ${Number(d.nbReplays) || 0}`;
     } catch {
         el.textContent = 'Impossible de lire tes données PTS pour le moment.';
     }
