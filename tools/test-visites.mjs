@@ -81,14 +81,35 @@ console.log('\n[compteur]');
     t.verif(true, 'panne réseau : la page continue');
 }
 
+console.log('\n[courbes]');
+{
+    delete globalThis.location; // les modules suivants ne doivent rien compter
+    const { graduations } = await import('../public/assets/js/courbe.js');
+    t.verif(
+        graduations(0).join() === '0,1' && graduations(7).join() === '0,2,4,6,8' && graduations(130).at(-1) >= 130,
+        'graduations rondes et entières',
+    );
+}
+const heure = (h) => new Date(Math.floor(Date.now() / 3600000 - h) * 3600000).toISOString();
+const jour = (n) => new Date(Date.now() - n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
 const STATS = {
     depart: 142,
-    connexions: 8,
-    ouvertures: 1234,
-    visites: [
-        ['2026-12-30', 'site', 20, 6],
-        ['2026-12-30', 'builder', 5, 3],
-        ['2026-12-29', 'site', 4, 2],
+    totaux: [
+        ['site', 58, 1234],
+        ['encyclopedie', 20, 300],
+    ],
+    heures: [
+        [heure(0), 'site', 6],
+        [heure(0), 'encyclopedie', 3],
+        [heure(2), 'site', 9],
+    ],
+    jours: [
+        [jour(0), 'site', 15],
+        [jour(0), 'encyclopedie', 3],
+        [jour(1), 'site', 30],
+        [jour(1), 'encyclopedie', 12],
+        [jour(3), 'site', 13],
+        [jour(3), 'encyclopedie', 5],
     ],
 };
 const serveur = await demarrer();
@@ -110,17 +131,48 @@ try {
         };
         const { p, erreurs, debordement } = await ouvrir(STATS);
         await p.waitForSelector('#st-contenu:not([hidden])');
-        t.verif((await p.textContent('#st-total')) === '150', 'compteur : 142 + 8 connexions');
-        const l = await p.$$eval('#st-jours tr', (x) => x.map((r) => [...r.children].map((c) => c.textContent)));
         t.verif(
-            l.length === 2 && l[0][1] === '6' && l[0][5] === '3' && l[1][1] === '2' && l[1][5] === '—',
-            'tableau jour par jour',
+            (await p.textContent('#st-encyclopedie')) === '162' && (await p.textContent('#st-site')) === '200',
+            'deux compteurs, départ à 142',
+        );
+        t.verif(
+            /Aujourd’hui : 3 · hier : 12/.test(await p.textContent('#st-encyclopedie-note')),
+            'aujourd’hui et hier',
+        );
+        const l = await p.$$eval('#st-jours tr', (x) => x.map((r) => [...r.children].map((c) => c.textContent)));
+        t.verif(l.length === 3 && l[0][1] === '15' && l[1][4] === '12', 'tableau jour par jour');
+        const legende = () => p.textContent('#st-legende');
+        t.verif(/site : 15 .*Encyclopédie : 3 /.test(await legende()), 'courbe 24 heures');
+        await p.click('[data-valeur="7j"]');
+        t.verif(
+            /site : 58 .*Encyclopédie : 20 /.test(await legende()) && (await p.$$('.cb-ligne')).length === 2,
+            'courbe 7 jours',
+        );
+        await p.focus('.cb-svg');
+        await p.keyboard.press('ArrowLeft');
+        t.verif(/site : 30.*Encyclopédie : 12/.test(await p.textContent('.cb-bulle')), 'valeurs lisibles au clavier');
+        await p.waitForTimeout(700); // fin du défilement doux
+        await p.hover('.cb-svg', { position: { x: 50, y: 80 } });
+        t.verif(
+            /pas encore compté/.test(await p.textContent('.cb-bulle')),
+            'survol : pas de faux zéro avant le début du comptage',
         );
         const d = await debordement(vp.width);
         t.verif(d.ok, texteDebordement(d));
         t.verif(!erreurs.length, `aucune erreur JS ${erreurs.join(' | ')}`);
         await p.screenshot({ path: `shots/statistiques-${vp.nom}-pleine.png`, fullPage: true });
+        for (const v of ['30j', '12m', 'builder']) await p.click(`[data-valeur="${v}"]`);
+        t.verif(/Builder : 0 /.test(await legende()) && !erreurs.length, 'autres périodes et pages, sans erreur');
         await p.close();
+        const neuf = await ouvrir({ depart: 142, totaux: [], heures: [], jours: [] });
+        await neuf.p.waitForSelector('#st-contenu:not([hidden])');
+        t.verif(
+            (await neuf.p.textContent('#st-site')) === '142' &&
+                (await neuf.p.isVisible('#st-vide')) &&
+                !neuf.erreurs.length,
+            'aucune connexion encore : 142, sans erreur',
+        );
+        await neuf.p.close();
         for (const [nom, session] of [
             ['autre compte', SESSION],
             ['visiteur', null],

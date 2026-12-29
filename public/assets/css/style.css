@@ -1555,18 +1555,84 @@ button.pts-discord {
 #st-contenu[hidden] {
     display: none;
 }
-.st-chiffres {
+.cb-zone {
+    position: relative;
+    min-width: 0;
+    min-height: 260px;
+}
+.cb-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y;
+}
+.cb-a {
+    --serie: var(--mint);
+}
+.cb-b {
+    --serie: var(--pts-gold);
+}
+.cb-ligne {
+    fill: none;
+    stroke: var(--serie);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+.cb-point {
+    fill: var(--serie);
+    stroke: var(--bg-card);
+    stroke-width: 2;
+}
+.cb-grille,
+.cb-axe,
+.cb-repere {
+    stroke: var(--border-card);
+}
+.cb-axe,
+.cb-repere {
+    stroke: var(--text-faint);
+}
+.cb-texte {
+    fill: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+.cb-legende {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px 40px;
+    gap: 6px 24px;
+    font-size: 14px;
 }
-.st-chiffres dt {
+.cb-legende span,
+.cb-bulle span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.cb-cle {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    background: var(--serie);
+}
+.cb-bulle {
+    position: absolute;
+    top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-card);
+    background: var(--bg-dark);
     font-size: 13px;
-    color: var(--text-muted);
+    white-space: nowrap;
+    pointer-events: none;
 }
-.st-chiffres dd {
-    font-size: 24px;
-    font-weight: 600;
+.cb-bulle[hidden] {
+    display: none;
 }
 .st-defile {
     overflow-x: auto;

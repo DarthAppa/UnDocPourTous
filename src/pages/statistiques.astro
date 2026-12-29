@@ -1,5 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const periodes = [
+    ['24h', '24 heures'],
+    ['7j', '7 jours'],
+    ['30j', '30 jours'],
+    ['12m', '12 mois'],
+];
+const pages = [
+    ['encyclopedie', 'Encyclopédie'],
+    ['builder', 'Builder'],
+    ['combats', 'Mes combats'],
+    ['pts', 'Pack ta Small'],
+    ['accueil', 'Accueil'],
+];
 ---
 
 <Base
@@ -20,20 +34,59 @@ import Base from '../layouts/Base.astro';
         </section>
 
         <div id="st-contenu" class="flex flex-col gap-8" hidden>
-            <section class="mc-panneau" aria-labelledby="st-t-total">
-                <h2 id="st-t-total" class="text-xl font-semibold">Connexions au site</h2>
-                <p id="st-total" class="mc-gros"></p>
-                <p id="st-total-note" class="mc-note"></p>
-                <dl class="st-chiffres">
-                    <div><dt>Pages ouvertes, rechargements compris</dt><dd id="st-ouvertures"></dd></div>
-                </dl>
+            <div class="mc-grille">
+                <section class="mc-panneau" aria-labelledby="st-t-ency">
+                    <h2 id="st-t-ency" class="text-xl font-semibold">Connexions à l’encyclopédie</h2>
+                    <p id="st-encyclopedie" class="mc-gros"></p>
+                    <p id="st-encyclopedie-note" class="mc-note"></p>
+                </section>
+                <section class="mc-panneau" aria-labelledby="st-t-site">
+                    <h2 id="st-t-site" class="text-xl font-semibold">Connexions au site</h2>
+                    <p id="st-site" class="mc-gros"></p>
+                    <p id="st-site-note" class="mc-note"></p>
+                </section>
+            </div>
+            <section class="mc-panneau" aria-labelledby="st-t-trafic">
+                <h2 id="st-t-trafic" class="text-xl font-semibold">Trafic</h2>
+                <div class="mc-filtres">
+                    <div class="mc-filtre" role="group" aria-label="Période">
+                        <span>Période</span>
+                        <div class="mc-seg">
+                            {
+                                periodes.map(([v, nom]) => (
+                                    <button type="button" data-choix="periode" data-valeur={v} aria-pressed="false">
+                                        {nom}
+                                    </button>
+                                ))
+                            }
+                        </div>
+                    </div>
+                    <div class="mc-filtre" role="group" aria-label="Page comparée au site">
+                        <span>Page comparée au site</span>
+                        <div class="mc-seg">
+                            {
+                                pages.map(([v, nom]) => (
+                                    <button type="button" data-choix="page" data-valeur={v} aria-pressed="false">
+                                        {nom}
+                                    </button>
+                                ))
+                            }
+                        </div>
+                    </div>
+                </div>
+                <p id="st-legende" class="cb-legende"></p>
+                <div id="st-courbe" class="cb-zone"></div>
+                <p class="mc-note">
+                    Survole ou touche la courbe pour lire chaque valeur. Le dernier point est encore en cours de comptage.
+                </p>
             </section>
             <section class="mc-panneau" aria-labelledby="st-t-jours">
                 <h2 id="st-t-jours" class="text-xl font-semibold">Jour par jour</h2>
                 <p class="mc-note">
                     Nombre de connexions par jour : une arrivée sur la page, ou un retour après 30 minutes. Recharger la page
-                    ne compte pas.
+                    ne compte pas. <span id="st-ouvertures"></span>
                 </p>
+                <p id="st-vide" class="mc-note" hidden>Aucune connexion comptée pour l’instant.</p>
                 <div class="st-defile" tabindex="0" role="group" aria-label="Tableau des connexions">
                     <table class="st-table">
                         <thead>

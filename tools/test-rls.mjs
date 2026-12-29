@@ -374,11 +374,11 @@ try {
             (await codeErreur('anon', null, VISITE, ['site', true, true])) === '22023',
             'total du site non modifiable',
         );
-        await sql("update public.visites set ouvertures = 20000 where page = 'accueil'");
+        await sql("update public.visites set ouvertures = 3000 where page = 'accueil'");
         await compter('anon', 'accueil', true, false);
         verif(
-            (await sql("select ouvertures from public.visites where page = 'accueil'")).rows[0].ouvertures === 20000,
-            'plafond par jour respecté',
+            (await sql("select ouvertures from public.visites where page = 'accueil'")).rows[0].ouvertures === 3000,
+            'plafond par heure respecté',
         );
         for (const role of ['anon', 'authenticated']) {
             const uid = role === 'anon' ? null : C;
@@ -398,8 +398,11 @@ try {
         }
         const s = (await lignes('authenticated', B, STATS))[0].s;
         verif(
-            s.depart === 142 && s.connexions === 1 && s.visites.length === 3,
-            'administrateur : totaux et connexions par jour',
+            s.depart === 142 &&
+                s.totaux.find((x) => x[0] === 'site')[1] === 1 &&
+                s.heures.length === 3 &&
+                s.jours.length === 3,
+            'administrateur : totaux, courbes par heure et par jour',
         );
         verif(!JSON.stringify(s).includes('@'), 'statistiques : aucun e-mail');
     }
