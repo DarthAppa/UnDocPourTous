@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l9zTqGIbfb39kAPhGKwAYWb4o7ok3zQS7TDfLjkG9hw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.discordapp.com; connect-src 'self' https://wibfiqtuqfddijjlfscs.supabase.co wss://wibfiqtuqfddijjlfscs.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hNSQfECTR98mh6Ub5VNMiJEigPLXqjc1vWHZ3iePPsY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.discordapp.com; connect-src 'self' https://wibfiqtuqfddijjlfscs.supabase.co wss://wibfiqtuqfddijjlfscs.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Encyclopédie Pack ta Small — UnDocPourTous</title>
@@ -433,6 +433,53 @@ th{white-space:nowrap}
 @media (max-width:520px){body{font-size:16px}.explorer,.wf{padding:16px 14px}.wf .kill li{padding:8px 10px;gap:10px}td,th{padding:6px 8px}}
 td.eff{min-width:230px}
 
+/* ---------- Couleurs du texte ---------- */
+:root{--gold:#80590C;--heal:#246B4C;--r-br:#8A5426;--r-ar:#566270;--r-or:#8A6100;--r-cr:#6D49B5;--r-go:#B03025;--r-le:#A34E00;--clap:#1B6C88;--brawl:#A33468;--ctl:#6A45A0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--r-br:#D99F6C;--r-ar:#BCC6D2;--r-or:#EBC04F;--r-cr:#BFA2F5;--r-go:#F27D6E;--r-le:#F5A85C;--clap:#6FC8E3;--brawl:#EE8DB8;--ctl:#C3A0F0}}
+:root[data-theme="dark"]{--r-br:#D99F6C;--r-ar:#BCC6D2;--r-or:#EBC04F;--r-cr:#BFA2F5;--r-go:#F27D6E;--r-le:#F5A85C;--clap:#6FC8E3;--brawl:#EE8DB8;--ctl:#C3A0F0}
+.k{font-weight:700}
+.k.t{color:var(--tank)}.k.s{color:var(--sup)}.k.h{color:var(--heal)}.k.d{color:var(--dps)}
+.cal,.spe{color:var(--gold)}.k.clap,.sty.clap{color:var(--clap)}.k.brawl,.sty.brawl{color:var(--brawl)}
+.r-br{color:var(--r-br)}.r-ar{color:var(--r-ar)}.r-or{color:var(--r-or)}.r-cr{color:var(--r-cr)}.r-go{color:var(--r-go)}.r-le{color:var(--r-le)}
+.fx{font-weight:700}.fx-d{color:var(--dps)}.fx-h{color:var(--heal)}.fx-b{color:var(--tank)}.fx-c{color:var(--ctl)}.fx-x{color:var(--blood)}.fx-n{color:var(--muted)}
+td.eff .fx{font-weight:500}
+.oc-c{color:var(--ctl);border-color:currentColor}.oc-x{color:var(--blood);border-color:currentColor}.oc-h{color:var(--heal);border-color:currentColor}.oc-b{color:var(--tank);border-color:currentColor}
+.stt.vision{color:var(--tank)}.stt.reactivite{color:var(--heal)}.stt.mecaniques{color:var(--dps)}.stt.constance{color:var(--sup)}.stt.note{color:var(--gold)}
+/* Une teinte par famille de chapitres */
+.g-debut{--ac:var(--blood)}.g-cartes{--ac:var(--gold)}.g-equipe{--ac:var(--tank)}.g-combat{--ac:var(--dps)}.g-progres{--ac:var(--heal)}.g-compet{--ac:var(--sup)}.g-commu{--ac:var(--clap)}.g-annexe{--ac:var(--gold)}
+nav.toc .tg[class*="g-"]{color:var(--ac)}
+section[class^="g-"]>h2{padding-bottom:10px;border-bottom:2px solid var(--ac)}
+section[class^="g-"]>h2 .n{background:var(--ac);color:var(--panel);padding:6px 8px;border-radius:4px;align-self:center}
+section[class^="g-"]>h3:not(.sty){color:var(--ac)}
+section[class^="g-"]>ul li::marker{color:var(--ac)}
+section[class^="g-"]>.tbl:not(.role) th{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,transparent);border-bottom:2px solid var(--ac)}
+section[class^="g-"]>.tbl tr:hover td{background:color-mix(in srgb,var(--ac,var(--rc)) 6%,transparent)}
+section[class^="g-"] .box{border-top:4px solid var(--bc,var(--ac))}
+section[class^="g-"] .box h3{color:var(--bc,var(--ac))}
+.grid .box:nth-child(6n+1){--bc:var(--tank)}.grid .box:nth-child(6n+2){--bc:var(--heal)}.grid .box:nth-child(6n+3){--bc:var(--dps)}.grid .box:nth-child(6n+4){--bc:var(--sup)}.grid .box:nth-child(6n+5){--bc:var(--gold)}.grid .box:nth-child(6n+6){--bc:var(--clap)}
+#ch00 .grid .box:nth-child(1),#ch06 .grid .box:nth-child(1){--bc:var(--clap)}#ch00 .grid .box:nth-child(2),#ch06 .grid .box:nth-child(2){--bc:var(--brawl)}
+/* Tableaux, fiches et pièces aux couleurs du rôle */
+.tbl.role,.piece,.sy.col{--rc:var(--muted)}
+.tbl.t,.piece.t,.sy.col.t{--rc:var(--tank)}.tbl.s,.piece.s,.sy.col.s{--rc:var(--sup)}.tbl.h,.piece.h,.sy.col.h{--rc:var(--heal)}.tbl.d,.piece.d,.sy.col.d{--rc:var(--dps)}.sy.col.cal{--rc:var(--gold)}.sy.col.neg{--rc:var(--blood)}
+.tbl.role{color:inherit;border-left:4px solid var(--rc);border-radius:4px}
+.tbl.role th{color:var(--rc);background:color-mix(in srgb,var(--rc) 11%,transparent);border-bottom:2px solid var(--rc)}
+.tbl.role td.num{color:var(--ink)}
+.sty{font-size:26px;padding-bottom:4px;border-bottom:2px solid currentColor}
+.wf{background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 9%,var(--panel)),var(--panel) 45%)}
+.wf .pc,.wf dd.rc{color:var(--rc)}
+.wf dd.t,.wf dd.s,.wf dd.h,.wf dd.d{font-weight:700}
+.sy.col{color:var(--ink);border-left:4px solid var(--rc);background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 9%,var(--bg)),var(--bg) 55%)}
+.sy.col:hover{border-color:var(--rc)}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin:8px 0 14px}
+.piece{color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--rc);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 11%,var(--panel)),var(--panel) 55%)}
+.piece h4{margin:0;font:700 20px/1.15 var(--display);color:var(--rc)}
+.piece .ps{font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.piece p{margin:0;font-size:15px;line-height:1.45}
+.piece small{color:var(--muted);font-size:13px;line-height:1.4}
+.rps{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:4px}
+.rp{font:600 11px/1 var(--mono);padding:5px 7px;border:1px solid currentColor;border-radius:3px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.cc .ws span.m.t{color:var(--tank)}.cc .ws span.m.s{color:var(--sup)}.cc .ws span.m.h{color:var(--heal)}.cc .ws span.m.d{color:var(--dps)}
+
 
 /* Barre UnDocPourTous (ajoutée par tools/import-pts.mjs) */
 .udpt-bar{max-width:1180px;margin:0 auto;padding:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 13px/1.4 var(--mono);color:var(--muted)}
@@ -460,6 +507,6 @@ td.eff{min-width:230px}
 </nav>
 <p id="pts-outil-etat" class="udpt-etat" role="status" aria-live="polite">Chargement de l’outil…</p>
 <noscript><p class="udpt-etat">Cet outil est réservé aux membres du serveur Pack ta Small : active JavaScript, puis <a href="pts.html">connecte-toi avec Discord</a>.</p></noscript>
-<div id="pts-outil" data-slug="pts-encyclopedie-b52742957aaf" data-parts="1" data-csp-scripts="sha256-l9zTqGIbfb39kAPhGKwAYWb4o7ok3zQS7TDfLjkG9hw="></div>
+<div id="pts-outil" data-slug="pts-encyclopedie-88f578234ff0" data-parts="1" data-csp-scripts="sha256-hNSQfECTR98mh6Ub5VNMiJEigPLXqjc1vWHZ3iePPsY="></div>
 </body>
 </html>
