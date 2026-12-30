@@ -37,9 +37,11 @@ const titreComplet = `${titre} — ${SITE.nom}`;
         <meta property="og:type" content="website" />
         <meta property="og:locale" content={SITE.locale} />
 
-        <!-- Polices -->
+        <!-- Polices (les liens hreflang sont ajoutés juste avant par tools/traduire.mjs) -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <!-- Langue choisie ou celle du navigateur : avant l'affichage -->
+        <script is:inline src="assets/js/langue-auto.js"></script>
         <link href={polices(cinzel)} rel="stylesheet" />
 
         <link rel="stylesheet" href="assets/css/style.css" />

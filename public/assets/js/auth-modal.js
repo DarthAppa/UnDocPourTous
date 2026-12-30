@@ -5,6 +5,7 @@
 // - Retour d'une connexion Google/Twitch, d'un lien de confirmation ou de réinitialisation (?code=…) :
 //   retourConnexion(), appelé par entete.js, termine la connexion puis nettoie l'adresse.
 import { PTS_CONFIG as C } from './pts-config.js';
+import { t, ANGLAIS } from './langue.js';
 import { getClient, configure, connexion as connexionDiscord, deconnexion } from './pts-auth.js';
 
 const FOURNISSEURS = [
@@ -27,71 +28,70 @@ const FOURNISSEURS = [
 const ACTIFS = C.FOURNISSEURS || ['discord'];
 const MDP_MIN = C.MDP_MIN || 10;
 
-// Langue des e-mails envoyés par Supabase : « fr » pour tout navigateur francophone, « en » pour le reste du monde
-const langueNavigateur = () =>
-    (navigator.languages?.[0] || navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+// Langue des e-mails envoyés par Supabase : celle du site au moment de l'inscription
+const LANGUE = ANGLAIS ? 'en' : 'fr';
 
 // Adresse de retour après une connexion externe : la page actuelle, sans paramètres (jamais une autre origine)
 const ici = (params = '') => location.origin + location.pathname + params;
 
 const MESSAGES = {
-    differents: 'Les deux mots de passe ne sont pas identiques.',
-    'Invalid login credentials': 'E-mail ou mot de passe incorrect.',
-    'Email not confirmed': 'Confirme d’abord ton e-mail : un lien t’a été envoyé.',
-    'User already registered': 'Un compte existe déjà avec cet e-mail.',
-    over_email_send_rate_limit: 'Trop de demandes d’e-mails. Réessaie dans quelques minutes.',
-    weak_password: `Mot de passe trop faible (${MDP_MIN} caractères minimum).`,
-    same_password: 'Choisis un mot de passe différent de l’ancien.',
+    differents: t`Les deux mots de passe ne sont pas identiques.`,
+    'Invalid login credentials': t`E-mail ou mot de passe incorrect.`,
+    'Email not confirmed': t`Confirme d’abord ton e-mail : un lien t’a été envoyé.`,
+    'User already registered': t`Un compte existe déjà avec cet e-mail.`,
+    over_email_send_rate_limit: t`Trop de demandes d’e-mails. Réessaie dans quelques minutes.`,
+    weak_password: t`Mot de passe trop faible (${MDP_MIN} caractères minimum).`,
+    same_password: t`Choisis un mot de passe différent de l’ancien.`,
 };
 const traduire = (e) =>
-    MESSAGES[e?.code] || MESSAGES[e?.message] || 'Une erreur est survenue. Réessaie dans un instant.';
+    MESSAGES[e?.code] || MESSAGES[e?.message] || t`Une erreur est survenue. Réessaie dans un instant.`;
 
 const html = `
 <div class="auth-card">
-    <button type="button" class="auth-close" aria-label="Fermer" data-fermer>&times;</button>
-    <h2 id="auth-titre" class="auth-titre">Rejoins UnDocPourTous</h2>
-    <p class="auth-sous">Un seul compte pour tous les outils.</p>
+    <button type="button" class="auth-close" aria-label="${t`Fermer`}" data-fermer>&times;</button>
+    <h2 id="auth-titre" class="auth-titre">${t`Rejoins UnDocPourTous`}</h2>
+    <p class="auth-sous">${t`Un seul compte pour tous les outils.`}</p>
 
     <div class="auth-vue" data-vue="formulaires">
-        <div class="auth-tabs" role="tablist" aria-label="Connexion ou inscription">
-            <button type="button" role="tab" id="auth-t-connexion" aria-controls="auth-p-connexion" aria-selected="true" data-onglet="connexion">Connexion</button>
-            <button type="button" role="tab" id="auth-t-inscription" aria-controls="auth-p-inscription" aria-selected="false" tabindex="-1" data-onglet="inscription">S’inscrire</button>
+        <div class="auth-tabs" role="tablist" aria-label="${t`Connexion ou inscription`}">
+            <button type="button" role="tab" id="auth-t-connexion" aria-controls="auth-p-connexion" aria-selected="true" data-onglet="connexion">${t`Connexion`}</button>
+            <button type="button" role="tab" id="auth-t-inscription" aria-controls="auth-p-inscription" aria-selected="false" tabindex="-1" data-onglet="inscription">${t`S’inscrire`}</button>
         </div>
 
         <div class="auth-sociaux">
             ${FOURNISSEURS.map((f) => {
                 const actif = ACTIFS.includes(f.id);
-                return `<button type="button" class="auth-social" data-fournisseur="${f.id}"${actif ? '' : ' disabled aria-disabled="true"'}>${f.icone}<span>${f.nom}</span>${actif ? '' : '<small>Bientôt</small>'}</button>`;
+                return `<button type="button" class="auth-social" data-fournisseur="${f.id}"${actif ? '' : ' disabled aria-disabled="true"'}>${f.icone}<span>${f.nom}</span>${actif ? '' : `<small>${t`Bientôt`}</small>`}</button>`;
             }).join('')}
         </div>
-        <p class="auth-ou"><span>ou avec ton e-mail</span></p>
+        <p class="auth-ou"><span>${t`ou avec ton e-mail`}</span></p>
 
         <form id="auth-p-connexion" role="tabpanel" aria-labelledby="auth-t-connexion" data-form="connexion" novalidate>
-            <label class="auth-champ"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label>
-            <label class="auth-champ"><span>Mot de passe</span><input type="password" name="mdp" autocomplete="current-password" required></label>
-            <button type="button" class="auth-lien" data-oublie>Mot de passe oublié ?</button>
-            <button type="submit" class="btn-mint auth-valider">Se connecter</button>
+            <label class="auth-champ"><span>${t`E-mail`}</span><input type="email" name="email" autocomplete="email" required></label>
+            <label class="auth-champ"><span>${t`Mot de passe`}</span><input type="password" name="mdp" autocomplete="current-password" required></label>
+            <button type="button" class="auth-lien" data-oublie>${t`Mot de passe oublié ?`}</button>
+            <button type="submit" class="btn-mint auth-valider">${t`Se connecter`}</button>
         </form>
 
         <form id="auth-p-inscription" role="tabpanel" aria-labelledby="auth-t-inscription" data-form="inscription" hidden novalidate>
-            <label class="auth-champ"><span>Pseudo</span><input type="text" name="pseudo" autocomplete="nickname" maxlength="32" required></label>
-            <label class="auth-champ"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label>
-            <label class="auth-champ"><span>Mot de passe <small>(${MDP_MIN} caractères minimum)</small></span><input type="password" name="mdp" autocomplete="new-password" minlength="${MDP_MIN}" required></label>
-            <label class="auth-case"><input type="checkbox" name="cgu" required><span>J’accepte les <a href="conditions.html" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
-            <button type="submit" class="btn-mint auth-valider">Créer mon compte</button>
+            <label class="auth-champ"><span>${t`Pseudo`}</span><input type="text" name="pseudo" autocomplete="nickname" maxlength="32" required></label>
+            <label class="auth-champ"><span>${t`E-mail`}</span><input type="email" name="email" autocomplete="email" required></label>
+            <label class="auth-champ"><span>${t`Mot de passe`} <small>${t`(${MDP_MIN} caractères minimum)`}</small></span><input type="password" name="mdp" autocomplete="new-password" minlength="${MDP_MIN}" required></label>
+            <label class="auth-case"><input type="checkbox" name="cgu" required><span>${t`J’accepte les <a href="conditions.html" target="_blank" rel="noopener">conditions d’utilisation</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.`}</span></label>
+            <button type="submit" class="btn-mint auth-valider">${t`Créer mon compte`}</button>
         </form>
     </div>
 
     <form class="auth-vue" data-vue="nouveau-mdp" data-form="nouveau-mdp" hidden novalidate>
-        <p class="auth-etat">Choisis ton nouveau mot de passe.</p>
-        <label class="auth-champ"><span>Nouveau mot de passe <small>(${MDP_MIN} caractères minimum)</small></span><input type="password" name="mdp" autocomplete="new-password" minlength="${MDP_MIN}" required></label>
-        <label class="auth-champ"><span>Confirmation</span><input type="password" name="mdp2" autocomplete="new-password" minlength="${MDP_MIN}" required></label>
-        <button type="submit" class="btn-mint auth-valider">Enregistrer</button>
+        <p class="auth-etat">${t`Choisis ton nouveau mot de passe.`}</p>
+        <label class="auth-champ"><span>${t`Nouveau mot de passe`} <small>${t`(${MDP_MIN} caractères minimum)`}</small></span><input type="password" name="mdp" autocomplete="new-password" minlength="${MDP_MIN}" required></label>
+        <label class="auth-champ"><span>${t`Confirmation`}</span><input type="password" name="mdp2" autocomplete="new-password" minlength="${MDP_MIN}" required></label>
+        <button type="submit" class="btn-mint auth-valider">${t`Enregistrer`}</button>
     </form>
 
     <div class="auth-vue" data-vue="connecte" hidden>
-        <p class="auth-etat">Connecté en tant que <strong data-pseudo></strong>.</p>
-        <button type="button" class="btn-mint auth-valider" data-deconnexion>Se déconnecter</button>
+        <p class="auth-etat">${t`Connecté en tant que`} <strong data-pseudo></strong></p>
+        <button type="button" class="btn-mint auth-valider" data-deconnexion>${t`Se déconnecter`}</button>
     </div>
 
     <p class="auth-msg" role="status" aria-live="polite" data-msg></p>
@@ -162,11 +162,11 @@ function construire() {
     dialogue.querySelectorAll('[data-fournisseur]').forEach((b) =>
         b.addEventListener('click', async () => {
             if (!configure) {
-                msg('La connexion n’est pas encore activée sur le site.', true);
+                msg(t`La connexion n’est pas encore activée sur le site.`, true);
                 return;
             }
             const id = b.dataset.fournisseur;
-            msg('Redirection…');
+            msg(t`Redirection…`);
             try {
                 if (id === 'discord') {
                     // En ligne l'adresse est « /profil » (adresse.js) : on remet le .html
@@ -182,7 +182,7 @@ function construire() {
                     if (error) throw error;
                 }
             } catch {
-                msg('Cette connexion n’a pas pu démarrer. Réessaie dans un instant.', true);
+                msg(t`Cette connexion n’a pas pu démarrer. Réessaie dans un instant.`, true);
             }
         }),
     );
@@ -192,7 +192,7 @@ function construire() {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!configure) {
-                msg('La connexion n’est pas encore activée sur le site.', true);
+                msg(t`La connexion n’est pas encore activée sur le site.`, true);
                 return;
             }
             if (!form.checkValidity()) {
@@ -209,19 +209,19 @@ function construire() {
                     if (error) throw error;
                     rechargerALaFermeture = true;
                     await afficher();
-                    msg('Mot de passe enregistré. Tu es connecté.');
+                    msg(t`Mot de passe enregistré. Tu es connecté.`);
                 } else if (form.dataset.form === 'connexion') {
                     const { error } = await sb.auth.signInWithPassword({ email: d.email, password: d.mdp });
                     if (error) throw error;
                     rechargerALaFermeture = true;
                     await afficher();
-                    msg('Connexion réussie.');
+                    msg(t`Connexion réussie.`);
                 } else {
                     const { data, error } = await sb.auth.signUp({
                         email: d.email,
                         password: d.mdp,
                         // langue : choisit les e-mails en français ou en anglais (modèles dans tools/emails.mjs)
-                        options: { data: { name: d.pseudo, langue: langueNavigateur() }, emailRedirectTo: ici() },
+                        options: { data: { name: d.pseudo, langue: LANGUE }, emailRedirectTo: ici() },
                     });
                     if (error) throw error;
                     if (data.user && data.user.identities && data.user.identities.length === 0)
@@ -229,8 +229,8 @@ function construire() {
                     if (data.session) {
                         rechargerALaFermeture = true;
                         await afficher();
-                        msg('Compte créé. Bienvenue !');
-                    } else msg('Compte créé. Vérifie ta boîte mail pour confirmer ton adresse.');
+                        msg(t`Compte créé. Bienvenue !`);
+                    } else msg(t`Compte créé. Vérifie ta boîte mail pour confirmer ton adresse.`);
                 }
             } catch (err) {
                 msg(traduire(err), true);
@@ -242,14 +242,14 @@ function construire() {
     dialogue.querySelector('[data-oublie]').addEventListener('click', async () => {
         const email = dialogue.querySelector('[data-form="connexion"] [name="email"]').value.trim();
         if (!email) {
-            msg('Saisis ton e-mail, puis clique sur « Mot de passe oublié ».', true);
+            msg(t`Saisis ton e-mail, puis clique sur « Mot de passe oublié ».`, true);
             return;
         }
         try {
             const sb = await getClient();
             const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: ici('?reinit=1') });
             if (error) throw error;
-            msg('Si un compte existe, un e-mail de réinitialisation vient d’être envoyé.');
+            msg(t`Si un compte existe, un e-mail de réinitialisation vient d’être envoyé.`);
         } catch (err) {
             msg(traduire(err), true);
         }
@@ -259,7 +259,7 @@ function construire() {
         await deconnexion();
         rechargerALaFermeture = true;
         await afficher();
-        msg('Tu es déconnecté.');
+        msg(t`Tu es déconnecté.`);
     });
 }
 
@@ -287,7 +287,7 @@ async function afficher(vue = '') {
     if (session) {
         const m = session.user.user_metadata || {};
         connecte.querySelector('[data-pseudo]').textContent =
-            m.name || m.full_name || m.user_name || session.user.email || 'joueur';
+            m.name || m.full_name || m.user_name || session.user.email || t`joueur`;
     }
 }
 
@@ -326,6 +326,6 @@ export async function retourConnexion() {
         // Code refusé (déjà utilisé, expiré, ouvert dans un autre navigateur…) ou erreur du fournisseur
         if (erreur) console.warn('Connexion refusée :', erreur);
         await ouvrir(bouton);
-        dialogue.msg('Connexion impossible : le lien a expiré ou a déjà servi. Réessaie.', true);
+        dialogue.msg(t`Connexion impossible : le lien a expiré ou a déjà servi. Réessaie.`, true);
     }
 }

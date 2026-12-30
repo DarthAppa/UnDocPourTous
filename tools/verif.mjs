@@ -10,7 +10,12 @@ const rapide = process.argv.includes('--rapide');
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const GENEREES = ['pts-encyclopedie.html', 'pts-builder.html'];
 // Pages du site construit : connues seulement après l'étape « Construction du site »
-const pages = () => (existsSync('dist') ? readdirSync('dist').filter((f) => f.endsWith('.html')) : []);
+const pages = () =>
+    existsSync('dist')
+        ? readdirSync('dist', { recursive: true })
+              .filter((f) => f.endsWith('.html'))
+              .map((f) => f.replaceAll('\\', '/')) // en/index.html, sous Windows aussi
+        : [];
 const pagesSources = () =>
     pages()
         .filter((f) => !GENEREES.includes(f))
@@ -22,7 +27,7 @@ const etapes = [
     ['Formatage (Prettier)', 'npx --no-install prettier --check . --log-level warn'],
     ['JavaScript (ESLint)', 'npx --no-install eslint . --max-warnings 0'],
     ['CSS (Stylelint)', 'npx --no-install stylelint "**/*.css"'],
-    ['Construction du site (Tailwind + Astro + CSP)', 'npm run build'],
+    ['Construction du site (Tailwind + Astro + anglais + CSP)', 'npm run build'],
     ['HTML (html-validate)', () => `npx --no-install html-validate ${pagesSources()}`],
     ['Règles maison (CLAUDE.md)', 'node tools/regles.mjs'],
     ['Classes Tailwind présentes', 'node tools/classes-tailwind.mjs'],
@@ -37,6 +42,7 @@ for (const [script, nom] of [
     ['test:profil', 'Tests page Mon profil'],
     ['test:premium', 'Tests contenu Premium et paiement'],
     ['test:connexion', 'Tests fenêtre de connexion / inscription'],
+    ['test:langue', 'Tests version anglaise et choix de la langue'],
     ['test:adresse', 'Tests adresse propre (sans .html ni #ancre)'],
 ])
     if (pkg.scripts?.[script]) etapes.push([nom, `npm run ${script}`]);

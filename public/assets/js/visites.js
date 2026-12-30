@@ -37,6 +37,6 @@ export function compter(page) {
 // Pages publiques : comptées à l'ouverture. Les outils réservés le sont une fois affichés (pts-outil.js, pts-combats.js).
 const PAGES = { '/': 'accueil', '/index': 'accueil', '/pts': 'pts' };
 if (typeof location !== 'undefined') {
-    const page = PAGES[location.pathname.replace(/\.html$/, '')];
+    const page = PAGES[location.pathname.replace(/^\/en\//, '/').replace(/\.html$/, '')];
     if (page) compter(page);
 }

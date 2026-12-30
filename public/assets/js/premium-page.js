@@ -2,6 +2,7 @@
 // La page publique ne contient AUCUN contenu payant : il est lu dans la base (table contenus),
 // qui ne le renvoie qu'aux comptes ayant accès (RLS). Le navigateur ne décide de rien.
 import { etat, chargerContenu, surveillerInactivite } from './pts-auth.js';
+import { t } from './langue.js';
 
 const zone = document.getElementById('premium-zone');
 const statut = document.getElementById('premium-statut');
@@ -10,9 +11,9 @@ const dernier = location.pathname.split('/').pop() || '';
 const page = !dernier || dernier.endsWith('.html') ? dernier : `${dernier}.html`; // en ligne : « /albion-builder-tryhard »
 const ici = /^[a-z0-9-]+\.html$/.test(page) ? page : 'albion-premium.html';
 
-const dire = (t, ton = '') => {
+const dire = (texte, ton = '') => {
     if (!statut) return;
-    statut.textContent = t;
+    statut.textContent = texte;
     statut.dataset.ton = ton;
 };
 
@@ -88,13 +89,13 @@ function carte(titre, texte, indice, href) {
     a.href = href;
     const bloc = document.createElement('span');
     bloc.className = 'flex flex-col gap-2';
-    const t = document.createElement('span');
-    t.className = 'text-lg';
-    t.textContent = titre;
+    const h3 = document.createElement('span');
+    h3.className = 'text-lg';
+    h3.textContent = titre;
     const p = document.createElement('span');
     p.className = 'text-[13px] text-textMuted';
     p.textContent = texte;
-    bloc.append(t, p);
+    bloc.append(h3, p);
     const h = document.createElement('span');
     h.className = 'card-hint text-sm font-semibold';
     h.textContent = indice;
@@ -105,26 +106,26 @@ function carte(titre, texte, indice, href) {
 async function afficher() {
     if (!zone || !slug) return;
     zone.setAttribute('aria-busy', 'true');
-    dire('Chargement du contenu…');
+    dire(t`Chargement du contenu…`);
     try {
         const e = await etat();
         if (!e.connecte) {
-            dire('Contenu réservé aux abonnés Premium.');
+            dire(t`Contenu réservé aux abonnés Premium.`);
             carte(
-                'Réservé aux abonnés Premium',
-                'Connecte-toi pour y accéder si tu es abonné, ou pour t’abonner.',
-                'Se connecter →',
+                t`Réservé aux abonnés Premium`,
+                t`Connecte-toi pour y accéder si tu es abonné, ou pour t’abonner.`,
+                t`Se connecter →`,
                 `connexion-pts.html?retour=${ici}`,
             );
             return;
         }
         const contenu = await chargerContenu(slug);
         if (!contenu) {
-            dire('Contenu réservé aux abonnés Premium.');
+            dire(t`Contenu réservé aux abonnés Premium.`);
             carte(
-                'Réservé aux abonnés Premium',
-                'Ton compte n’a pas encore d’abonnement Premium actif.',
-                'Débloquer avec Premium →',
+                t`Réservé aux abonnés Premium`,
+                t`Ton compte n’a pas encore d’abonnement Premium actif.`,
+                t`Débloquer avec Premium →`,
                 'albion-paiement.html',
             );
             return;
@@ -136,7 +137,7 @@ async function afficher() {
         dire('');
         surveillerInactivite(`connexion-pts.html?retour=${ici}&inactif=1`);
     } catch {
-        dire('Impossible de charger le contenu pour le moment. Réessaie dans un instant.', 'erreur');
+        dire(t`Impossible de charger le contenu pour le moment. Réessaie dans un instant.`, 'erreur');
     } finally {
         zone.removeAttribute('aria-busy');
     }

@@ -109,8 +109,8 @@ for (const vp of VUES) {
         await p.close();
     }
     {
-        // Navigateur anglais (hors francophonie) : e-mails en anglais
-        const { p, appels } = await ouvrir(vp, { locale: 'en-US' });
+        // Site en anglais : e-mails en anglais
+        const { p, appels } = await ouvrir(vp, { url: 'en/index.html', locale: 'en-US' });
         await p.click('a.btn-login');
         await p.click('#auth-t-inscription');
         await p.fill('#auth-p-inscription [name="pseudo"]', 'Player');
@@ -121,7 +121,7 @@ for (const vp of VUES) {
         await p.waitForFunction(() => document.querySelector('[data-msg]').textContent.length > 0);
         t.verif(
             (await appels()).find((a) => a.type === 'signUp')?.langue === 'en',
-            'navigateur en anglais : langue « en » envoyée (e-mails en anglais)',
+            'site en anglais : langue « en » envoyée (e-mails en anglais)',
         );
         await p.close();
     }

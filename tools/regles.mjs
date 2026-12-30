@@ -33,7 +33,9 @@ if (!existsSync(DIST)) {
     console.error('✗ dist/ introuvable : lancer d’abord npm run build');
     process.exit(1);
 }
-const pages = readdirSync(DIST).filter((f) => f.endsWith('.html'));
+const pages = readdirSync(DIST, { recursive: true })
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => f.replaceAll('\\', '/')); // en/index.html, sous Windows aussi
 const lirePage = (p) => readFileSync(join(DIST, p), 'utf8');
 
 // 1. Pas de secrets dans le code
@@ -78,17 +80,20 @@ const TOKENS = existsSync(CONFIG_TW)
     ? [...readFileSync(CONFIG_TW, 'utf8').matchAll(/(\w+)\s*:\s*'#/g)].map((m) => m[1])
     : [];
 for (const p of pages) {
-    const html = lirePage(p);
+    const anglais = p.startsWith('en/');
+    const langue = anglais ? 'en' : 'fr';
+    // Pages anglaises : les fichiers du site sont un dossier plus haut
+    const html = anglais ? lirePage(p).replaceAll('="../assets/', '="/assets/') : lirePage(p);
     const head = (html.match(/<head[\s\S]*?<\/head>/i) || [''])[0];
 
     if ((html.match(/<head[\s>]/gi) || []).length !== 1) err(p, 'il faut exactement un <head>');
     if ((html.match(/<html[\s>]/gi) || []).length !== 1) err(p, 'il faut exactement un <html> (contenu dupliqué ?)');
-    if (!/<html[^>]*\slang="fr"/i.test(html)) err(p, '<html lang="fr"> manquant');
+    if (!html.match(/<html[^>]*>/i)?.[0].includes(` lang="${langue}"`)) err(p, `<html lang="${langue}"> manquant`);
     if (!/<meta[^>]+name="viewport"/i.test(head)) err(p, 'meta viewport manquante');
 
     const titre = (head.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]?.trim();
     if (!titre) err(p, '<title> manquant');
-    else if (p !== 'index.html' && !new RegExp(`\\s[—-]\\s${NOM}$`).test(titre))
+    else if (!p.endsWith('index.html') && !new RegExp(`\\s[—-]\\s${NOM}$`).test(titre))
         err(p, `<title> doit finir par « — ${NOM} » (actuel : « ${titre} »)`);
 
     if (
@@ -101,9 +106,9 @@ for (const p of pages) {
 
     if (GENEREES.has(p)) continue; // pages générées : seules les règles de base ci-dessus
 
-    if (!/<script[^>]+src="assets\/js\/script\.js"[^>]*\bdefer\b/i.test(head))
+    if (!/<script[^>]+src="\/?assets\/js\/script\.js"[^>]*\bdefer\b/i.test(head))
         err(p, 'assets/js/script.js doit être chargé dans le <head> avec defer');
-    if (!/<link[^>]+href="assets\/css\/tailwind\.css"/i.test(head)) err(p, 'assets/css/tailwind.css non chargé');
+    if (!/<link[^>]+href="\/?assets\/css\/tailwind\.css"/i.test(head)) err(p, 'assets/css/tailwind.css non chargé');
     if (
         [...html.matchAll(/\b(?:src|href)="(https:[^"]+)"/g)].some((m) => {
             try {
@@ -114,7 +119,7 @@ for (const p of pages) {
         })
     )
         err(p, 'CDN Tailwind → utiliser assets/css/tailwind.css (npm run build:css)');
-    if (!/<link[^>]+href="assets\/css\/style\.css"/i.test(head))
+    if (!/<link[^>]+href="\/?assets\/css\/style\.css"/i.test(head))
         err(p, 'assets/css/style.css non chargé dans le <head>');
     if (!/class="[^"]*\bno-js\b/.test(html.match(/<html[^>]*>/i)?.[0] || ''))
         warn(p, '<html> sans classe no-js (contenu .reveal sans JS ?)');
@@ -149,10 +154,10 @@ for (const p of pages) {
     for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
         if (!/\balt=/.test(m[0])) err(p, `image sans alt : ${m[0].slice(0, 70)}…`);
         const src = m[0].match(/src="([^"]+)"/)?.[1];
-        if (src && !/^(https?:|data:)/.test(src) && !src.startsWith('assets/')) warn(p, `image hors assets/ : ${src}`);
+        if (src && !/^(https?:|data:)/.test(src) && !/^\/?assets\//.test(src)) warn(p, `image hors assets/ : ${src}`);
     }
     // Textes en anglais oubliés (indices fréquents)
-    if (/>\s*(Read more|Learn more|Sign in|Log in|Sign up|Coming soon|Download)\s*</i.test(html))
+    if (!anglais && />\s*(Read more|Learn more|Sign in|Log in|Sign up|Coming soon|Download)\s*</i.test(html))
         warn(p, 'texte en anglais détecté');
 }
 

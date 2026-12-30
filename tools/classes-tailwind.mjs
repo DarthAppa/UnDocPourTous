@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const GENEREES = new Set(['pts-encyclopedie.html', 'pts-builder.html']);
-const pages = readdirSync('dist').filter((f) => f.endsWith('.html') && !GENEREES.has(f));
+const pages = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('.html') && !GENEREES.has(f));
 const JS = 'public/assets/js';
 const scripts = readdirSync(JS).filter((f) => f.endsWith('.js'));
 const lire = (f) => readFileSync(pages.includes(f) ? join('dist', f) : join(JS, f), 'utf8');

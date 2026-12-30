@@ -34,12 +34,12 @@ dist/           site construit (npm run build) : jamais modifié à la main, jam
 - Serveur : `supabase/` (migrations SQL + RLS, Edge Functions `verifier-guilde`, `creer-paiement`, `portail-abonnement`, `stripe-webhook`, `supprimer-compte`, mode d'emploi `supabase/LISEZMOI.md`). Droits : `abonnements` (écrit par le webhook Stripe), `membres_pts` (écrit par `verifier-guilde`), `contenus` (payants, lisibles seulement si `a_acces()`)
 - Pages légales : `src/pages/mentions-legales.astro`, `confidentialite.astro`, `conditions.astro` (mise en page `src/components/PageLegale.astro`) ; éditeur, hébergeur et date de mise à jour dans `src/site.js` (`EDITEUR`, `HEBERGEUR`, `MAJ_LEGAL`). Tout nouveau prestataire ou nouvelle donnée collectée → mettre à jour `confidentialite.astro`.
 - E-mails Supabase (confirmation, mot de passe oublié, changement d'e-mail, lien de connexion) : `tools/emails.mjs`, en français ou en anglais selon `user_metadata.langue` (écrite à l'inscription par `auth-modal.js`). `npm run emails` = aperçus dans `shots/emails/`, `npm run emails:publier` = envoi à Supabase (jeton `SUPABASE_ACCESS_TOKEN` du `.env`).
-- Tests : `npm run test:pts`, `test:profil`, `test:premium`, `test:outils`, `test:connexion` (Playwright + faux Supabase `tools/faux-supabase.mjs`, sur `dist/` : lancer `npm run build` avant), `test:fonctions` (logique des Edge Functions), `test:rls` (règles de la base, besoin d'un Postgres : `DATABASE_URL`, tourne en CI). `npm run shot` passe par un serveur local (`tools/serveur.mjs`, sert `dist/`)
+- Tests : `npm run test:pts`, `test:profil`, `test:premium`, `test:outils`, `test:connexion`, `test:langue` (Playwright + faux Supabase `tools/faux-supabase.mjs`, sur `dist/` : lancer `npm run build` avant), `test:fonctions` (logique des Edge Functions), `test:rls` (règles de la base, besoin d'un Postgres : `DATABASE_URL`, tourne en CI). `npm run shot` passe par un serveur local (`tools/serveur.mjs`, sert `dist/`)
 
 ## Commandes
 
 - Travailler sur les pages : `npm run dev` (site en direct sur http://localhost:4321 avec rechargement automatique)
-- Construire le site : `npm run build` (Tailwind → Astro → CSP sur `dist/`) ; le servir : `npm run serve`
+- Construire le site : `npm run build` (Tailwind → Astro → version anglaise → CSP sur `dist/`) ; le servir : `npm run serve`
 - Vérifier le rendu : `npm run shot` / `node tools/screenshot.mjs page.html` (sur `dist/`, captures dans `shots/`, affiche les erreurs console et le débordement horizontal)
 - Tout vérifier : `npm run verif` (voir plus bas)
 - Première installation : `npm install` puis `npx playwright install chromium`
@@ -57,7 +57,10 @@ dist/           site construit (npm run build) : jamais modifié à la main, jam
 - IMPORTANT : nom officiel du site « UnDocPourTous » (un seul mot, U, D, P, T majuscules, S final), jamais « UnDocPourTout ». Seule variante tolérée : « Un Doc Pour Tous » en toutes lettres. Dans le code, le nom est défini une seule fois (`SITE.nom` dans `src/site.js`) et réutilisé partout.
 - Chaque page : `<title>` au format « Sujet — UnDocPourTous » et `og:site_name="UnDocPourTous"` (fait par `Base.astro` : passer seulement `titre="Sujet"`).
 - Cartes = un seul lien sur toute leur surface (`.card-link`), sans bouton dedans ; indice en texte (`.card-hint`) ; cartes « Bientôt » (`.card-soon`) non cliquables.
-- Textes du site en français.
+- Site en deux langues. On écrit en FRANÇAIS dans les pages et les scripts ; l'anglais (`/en/…`) est fabriqué par `tools/traduire.mjs` pendant `npm run build` avec deux dictionnaires : `src/i18n/en.json` (pages, clé = phrase française, balises numérotées `<1>…</1>`) et `public/assets/js/textes-en.js` (scripts). Une phrase sans traduction, ou une traduction qui ne sert plus, arrête la construction ; `node tools/traduire.mjs --manque` liste ce qui manque (après un `astro build` neuf).
+- Dans les scripts : tout texte affiché s'écrit t`Bonjour ${nom}` (module `langue.js`), dates avec `LOCALE`, fichiers `assets/…` avec `RACINE`, lien vers une page avec `versPage()`. Pages seulement en français : `SANS_ANGLAIS` dans `langue.js`.
+- `npm run dev` ne montre que le français ; pour voir l'anglais : `npm run build` puis `npm run serve`.
+- Choix de la langue : bouton FR / EN de l'en-tête (`EnTete.astro`), retenu par `langue-auto.js` ; à la première visite, anglais si le navigateur n'est pas en français. Les pages légales anglaises rappellent que la version française fait foi.
 - Mobile d'abord : tester à 390px et 1280px, aucune barre de défilement horizontale.
 - Le contenu doit rester visible sans JS (les classes `.reveal` ne cachent qu'avec `.js` sur `<html>`).
 - Après toute modification visuelle : lancer `npm run shot`, regarder les captures, corriger avant de dire que c'est fini.

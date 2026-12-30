@@ -16,6 +16,7 @@ import {
     PSEUDO_MIN,
     PSEUDO_MAX,
 } from './pts-auth.js';
+import { t, LOCALE } from './langue.js';
 
 const $ = (id) => document.getElementById(id);
 const champ = (nom) => document.querySelector(`[data-champ="${nom}"]`);
@@ -28,13 +29,13 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 const CONNEXION = 'connexion-pts.html?retour=profil.html';
 const AVATAR_DISCORD = 'https://cdn.discordapp.com/';
-const FOURNISSEURS = { discord: 'Discord', email: 'E-mail', google: 'Google', twitch: 'Twitch', apple: 'Apple' };
+const FOURNISSEURS = { discord: 'Discord', email: t`E-mail`, google: 'Google', twitch: 'Twitch', apple: 'Apple' };
 const STATUTS = {
-    actif: 'Actif',
-    essai: 'Période d’essai',
-    annule: 'Annulé',
-    impaye: 'Paiement en attente',
-    expire: 'Expiré',
+    actif: t`Actif`,
+    essai: t`Période d’essai`,
+    annule: t`Annulé`,
+    impaye: t`Paiement en attente`,
+    expire: t`Expiré`,
 };
 
 const statut = $('profil-statut');
@@ -46,7 +47,7 @@ function dateFr(d) {
     const x = new Date(d);
     return Number.isNaN(x.getTime())
         ? '—'
-        : x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        : x.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 // ---------- Compte ----------
@@ -86,45 +87,45 @@ function afficherProfil(p) {
 // ---------- Premium et Pack ta Small ----------
 function afficherAcces(a) {
     if (!a) {
-        champ('premium-statut').textContent = 'Lecture impossible pour le moment';
+        champ('premium-statut').textContent = t`Lecture impossible pour le moment`;
         champ('premium-fin').textContent = '—';
-        champ('pts-statut').textContent = 'Lecture impossible pour le moment. Recharge la page dans un instant.';
+        champ('pts-statut').textContent = t`Lecture impossible pour le moment. Recharge la page dans un instant.`;
         return;
     }
     champ('premium-statut').textContent = a.premiumStatut
         ? STATUTS[a.premiumStatut] || a.premiumStatut
-        : 'Aucun abonnement';
+        : t`Aucun abonnement`;
     champ('premium-fin').textContent = a.premiumFin ? dateFr(a.premiumFin) : '—';
     $('btn-portail').hidden = !a.premiumStatut; // un abonnement existe (même annulé) : gestion chez Stripe
     $('lien-premium').hidden = a.premium;
 
     champ('pts-statut').textContent = a.pts
-        ? `Membre vérifié du serveur Pack ta Small (vérifié le ${dateFr(a.ptsVerifieLe)}). Les outils PTS sont débloqués.`
+        ? t`Membre vérifié du serveur Pack ta Small (vérifié le ${dateFr(a.ptsVerifieLe)}). Les outils PTS sont débloqués.`
         : a.ptsVerifieLe
-          ? `Non membre du serveur Pack ta Small, ou vérification trop ancienne (dernière vérification le ${dateFr(a.ptsVerifieLe)}).`
-          : 'Appartenance au serveur Pack ta Small pas encore vérifiée.';
+          ? t`Non membre du serveur Pack ta Small, ou vérification trop ancienne (dernière vérification le ${dateFr(a.ptsVerifieLe)}).`
+          : t`Appartenance au serveur Pack ta Small pas encore vérifiée.`;
 }
 
+const nb = (v) => Number(v) || 0;
 async function afficherDonneesPts() {
     const el = champ('pts-donnees');
-    el.textContent = 'Lecture de tes données PTS…';
+    el.textContent = t`Lecture de tes données PTS…`;
     try {
         const d = await mesDonnees();
         if (!d || !d.comptes.length) {
-            el.textContent =
-                'Aucune donnée PTS pour l’instant. Installe PTS Companion puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.';
+            el.textContent = t`Aucune donnée PTS pour l’instant. Installe PTS Companion puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.`;
             return;
         }
         const maj = d.majCollection ? dateFr(d.majCollection) : '—';
-        el.textContent = `Collection : ${Number(d.nbCartes) || 0} cartes (mise à jour le ${maj}) · Combats V3 : ${Number(d.nbCombats) || 0} · Replays de la Saison 1 : ${Number(d.nbReplays) || 0}`;
+        el.textContent = t`Collection : ${nb(d.nbCartes)} cartes (mise à jour le ${maj}) · Combats V3 : ${nb(d.nbCombats)} · Replays de la Saison 1 : ${nb(d.nbReplays)}`;
     } catch {
-        el.textContent = 'Impossible de lire tes données PTS pour le moment.';
+        el.textContent = t`Impossible de lire tes données PTS pour le moment.`;
     }
 }
 
 // Retour de Stripe : l'abonnement est enregistré par le webhook, quelques secondes plus tard.
 async function suivrePaiement() {
-    dire(statut, 'Paiement reçu, merci ! L’accès Premium peut prendre quelques secondes à s’activer.', 'ok');
+    dire(statut, t`Paiement reçu, merci ! L’accès Premium peut prendre quelques secondes à s’activer.`, 'ok');
     history.replaceState(null, '', location.pathname); // paramètre retiré, adresse propre gardée
     for (let i = 0; i < 6; i++) {
         await attendre(3000);
@@ -132,14 +133,14 @@ async function suivrePaiement() {
             const a = await monAcces();
             afficherAcces(a);
             if (a?.premium) {
-                dire(statut, 'Paiement reçu : ton accès Premium est actif.', 'ok');
+                dire(statut, t`Paiement reçu : ton accès Premium est actif.`, 'ok');
                 return;
             }
         } catch {
             /* on réessaie */
         }
     }
-    dire(statut, 'Paiement reçu. Ton accès s’affichera ici dès qu’il sera activé : recharge la page dans un instant.');
+    dire(statut, t`Paiement reçu. Ton accès s’affichera ici dès qu’il sera activé : recharge la page dans un instant.`);
 }
 
 // ---------- Formulaire du pseudo ----------
@@ -151,22 +152,22 @@ $('form-pseudo')?.addEventListener('submit', async (ev) => {
     const n = [...valeur].length;
     if (n < PSEUDO_MIN || n > PSEUDO_MAX) {
         input.setAttribute('aria-invalid', 'true');
-        dire(msg, `Ton pseudo doit faire entre ${PSEUDO_MIN} et ${PSEUDO_MAX} caractères.`, 'erreur');
+        dire(msg, t`Ton pseudo doit faire entre ${PSEUDO_MIN} et ${PSEUDO_MAX} caractères.`, 'erreur');
         input.focus();
         return;
     }
     input.removeAttribute('aria-invalid');
     const bouton = ev.currentTarget.querySelector('button[type="submit"]');
     bouton.disabled = true;
-    dire(msg, 'Enregistrement…');
+    dire(msg, t`Enregistrement…`);
     try {
         const pseudo = await changerPseudo(valeur);
         champ('pseudo').textContent = pseudo;
         input.value = pseudo;
         if (!$('profil-avatar').querySelector('img')) afficherAvatar(null, pseudo);
-        dire(msg, 'Pseudo enregistré.', 'ok');
+        dire(msg, t`Pseudo enregistré.`, 'ok');
     } catch {
-        dire(msg, 'Impossible d’enregistrer ton pseudo pour le moment. Réessaie dans un instant.', 'erreur');
+        dire(msg, t`Impossible d’enregistrer ton pseudo pour le moment. Réessaie dans un instant.`, 'erreur');
     }
     bouton.disabled = false;
 });
@@ -176,16 +177,16 @@ $('btn-portail')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget;
     const msg = $('premium-msg');
     b.disabled = true;
-    dire(msg, 'Ouverture de la gestion de l’abonnement…');
+    dire(msg, t`Ouverture de la gestion de l’abonnement…`);
     try {
         const { url } = await appelerFonction('portail-abonnement', {});
         if (typeof url === 'string' && url.startsWith('https://billing.stripe.com/')) {
             location.assign(url);
             return;
         }
-        dire(msg, 'La gestion de l’abonnement en ligne arrive bientôt.', 'erreur');
+        dire(msg, t`La gestion de l’abonnement en ligne arrive bientôt.`, 'erreur');
     } catch {
-        dire(msg, 'La gestion de l’abonnement est indisponible pour le moment. Réessaie dans un instant.', 'erreur');
+        dire(msg, t`La gestion de l’abonnement est indisponible pour le moment. Réessaie dans un instant.`, 'erreur');
     }
     b.disabled = false;
 });
@@ -199,7 +200,7 @@ $('btn-deconnexion')?.addEventListener('click', async () => {
 });
 
 $('btn-deconnexion-partout')?.addEventListener('click', async () => {
-    dire(msgSecurite, 'Déconnexion de tous les appareils…');
+    dire(msgSecurite, t`Déconnexion de tous les appareils…`);
     const ok = await deconnexionPartout();
     if (ok) {
         location.replace('index.html');
@@ -208,7 +209,7 @@ $('btn-deconnexion-partout')?.addEventListener('click', async () => {
     contenu.hidden = true;
     dire(
         statut,
-        'Tu es déconnecté de ce navigateur, mais le serveur n’a pas pu être joint : tes autres appareils sont peut-être encore connectés. Reconnecte-toi plus tard pour réessayer.',
+        t`Tu es déconnecté de ce navigateur, mais le serveur n’a pas pu être joint : tes autres appareils sont peut-être encore connectés. Reconnecte-toi plus tard pour réessayer.`,
         'erreur',
     );
 });
@@ -216,7 +217,7 @@ $('btn-deconnexion-partout')?.addEventListener('click', async () => {
 $('btn-export')?.addEventListener('click', async (ev) => {
     const b = ev.currentTarget;
     b.disabled = true;
-    dire(msgSecurite, 'Préparation de tes données…');
+    dire(msgSecurite, t`Préparation de tes données…`);
     try {
         const donnees = await exporterMesDonnees();
         const blob = new Blob([JSON.stringify(donnees, null, 2)], { type: 'application/json' });
@@ -228,9 +229,9 @@ $('btn-export')?.addEventListener('click', async (ev) => {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10e3);
-        dire(msgSecurite, 'Tes données ont été téléchargées (fichier JSON).', 'ok');
+        dire(msgSecurite, t`Tes données ont été téléchargées (fichier JSON).`, 'ok');
     } catch {
-        dire(msgSecurite, 'Impossible de préparer tes données pour le moment. Réessaie dans un instant.', 'erreur');
+        dire(msgSecurite, t`Impossible de préparer tes données pour le moment. Réessaie dans un instant.`, 'erreur');
     }
     b.disabled = false;
 });
@@ -240,7 +241,7 @@ const dialogue = $('dialogue-suppression');
 const confirmation = $('champ-confirmation');
 const btnConfirmer = $('btn-confirmer-suppression');
 const msgSuppression = $('suppression-msg');
-const confirme = () => confirmation.value.trim() === 'SUPPRIMER';
+const confirme = () => confirmation.value.trim() === t`SUPPRIMER`;
 
 $('btn-suppression')?.addEventListener('click', () => {
     confirmation.value = '';
@@ -258,14 +259,14 @@ $('form-suppression')?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (!confirme()) return;
     btnConfirmer.disabled = true;
-    dire(msgSuppression, 'Suppression de ton compte…');
+    dire(msgSuppression, t`Suppression de ton compte…`);
     try {
         await supprimerCompte();
         location.replace('index.html');
     } catch {
         dire(
             msgSuppression,
-            'La suppression n’a pas pu aboutir. Réessaie dans un instant ou contacte-nous sur Discord.',
+            t`La suppression n’a pas pu aboutir. Réessaie dans un instant ou contacte-nous sur Discord.`,
             'erreur',
         );
         btnConfirmer.disabled = !confirme();
@@ -275,15 +276,15 @@ $('form-suppression')?.addEventListener('submit', async (ev) => {
 // ---------- Chargement ----------
 (async () => {
     if (!configure) {
-        dire(statut, 'La connexion n’est pas encore activée sur le site. Reviens bientôt !');
+        dire(statut, t`La connexion n’est pas encore activée sur le site. Reviens bientôt !`);
         return;
     }
-    dire(statut, 'Chargement de ton profil…');
+    dire(statut, t`Chargement de ton profil…`);
     let e;
     try {
         e = await etat();
     } catch {
-        dire(statut, 'Impossible de charger ton profil pour le moment. Réessaie dans un instant.', 'erreur');
+        dire(statut, t`Impossible de charger ton profil pour le moment. Réessaie dans un instant.`, 'erreur');
         return;
     }
     if (!e.connecte) {
@@ -294,7 +295,7 @@ $('form-suppression')?.addEventListener('submit', async (ev) => {
 
     const [profil, acces] = await Promise.allSettled([monProfil(), monAcces()]);
     if (profil.status !== 'fulfilled' || !profil.value) {
-        dire(statut, 'Impossible de charger ton profil pour le moment. Réessaie dans un instant.', 'erreur');
+        dire(statut, t`Impossible de charger ton profil pour le moment. Réessaie dans un instant.`, 'erreur');
         return;
     }
     afficherProfil(profil.value);

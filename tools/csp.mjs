@@ -121,7 +121,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         process.exit(1);
     }
     const supabase = urlSupabase();
-    const pages = readdirSync(DOSSIER).filter((f) => f.endsWith('.html'));
+    const pages = readdirSync(DOSSIER, { recursive: true }).filter((f) => f.endsWith('.html'));
     let erreurs = 0;
     let modifiees = 0;
     for (const p of pages) {
