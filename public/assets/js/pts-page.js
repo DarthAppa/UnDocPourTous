@@ -75,7 +75,7 @@ async function afficherDonnees(e) {
     try {
         const d = e.donnees || (await mesDonnees());
         if (!d || !d.comptes.length) {
-            txt.innerHTML = t`Aucune donnée PTS pour l’instant. Installe <b>PTS Companion</b> (<a href="${RACINE}telechargements/pts-companion-0.3.0.zip" download>télécharger l’extension</a>) puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.`;
+            txt.innerHTML = t`Aucune donnée PTS pour l’instant. Installe <b>PTS Companion</b> (<a href="${RACINE}telechargements/pts-companion-0.3.1.zip" download>télécharger l’extension</a>) puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.`;
             return;
         }
         const maj = d.majCollection

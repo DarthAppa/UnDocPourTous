@@ -196,6 +196,11 @@ const CSS_BARRE = `
 .udpt-etat a{color:var(--ink);text-decoration:underline}
 `;
 
+// Règle du site : aucun outil publié sans sa version anglaise
+for (const o of OUTILS.filter((x) => x.langue !== 'en'))
+    if (!TRADUITS.has(o.cible.split('/').pop()))
+        throw new Error(`${o.source} : version anglaise manquante dans OUTILS`);
+
 rmSync(PRIVE, { recursive: true, force: true });
 mkdirSync(PRIVE, { recursive: true });
 const manifeste = [];

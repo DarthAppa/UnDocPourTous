@@ -43,6 +43,12 @@ const pages = readdirSync(DIST, { recursive: true })
     .map((f) => f.replaceAll('\\', '/')); // en/index.html, sous Windows aussi
 const lirePage = (p) => readFileSync(join(DIST, p), 'utf8');
 
+// 0. Rien en ligne sans version anglaise (seule exception : la page privée des statistiques)
+const SANS_VERSION_ANGLAISE = new Set(['statistiques.html']);
+for (const p of pages)
+    if (!p.startsWith('en/') && !SANS_VERSION_ANGLAISE.has(p) && !pages.includes(`en/${p}`))
+        err(p, 'version anglaise manquante (en/), voir « Site en deux langues » dans CLAUDE.md');
+
 // 1. Pas de secrets dans le code
 const SECRETS = [
     [/sk_(live|test)_[0-9a-zA-Z]{10,}/, 'clé Stripe secrète'],
