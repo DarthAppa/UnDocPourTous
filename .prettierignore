@@ -16,4 +16,5 @@ public/assets/vendor/
 public/assets/css/tailwind.css
 # Pages générées par npm run import:pts : on corrige la source, pas le résultat
 public/pts-encyclopedie.html
+public/en/pts-encyclopedie.html
 public/pts-builder.html

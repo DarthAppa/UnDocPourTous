@@ -156,4 +156,7 @@ export default {
         'No PTS data yet. Install <b>PTS Companion</b> (<a href="{0}telechargements/pts-companion-0.3.0.zip" download>download the extension</a>), then open packtasmall.fr: your collection and your fights will show up here on their own.',
     'Collection : <b>{0} cartes</b> (mise à jour le {1}) · Combats V3 : <b>{2}</b>':
         'Collection: <b>{0} cards</b> (updated on {1}) · V3 fights: <b>{2}</b>',
+    'Chargement de l’outil…': 'Loading the tool…',
+    'Impossible de charger l’outil pour le moment. Recharge la page dans un instant.':
+        'The tool cannot be loaded right now. Reload the page in a moment.',
 };

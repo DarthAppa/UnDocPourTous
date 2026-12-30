@@ -10,8 +10,10 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const GENEREES = new Set(['pts-encyclopedie.html', 'pts-builder.html']);
-const pages = readdirSync('dist', { recursive: true }).filter((f) => f.endsWith('.html') && !GENEREES.has(f));
+const GENEREES = new Set(['pts-encyclopedie.html', 'en/pts-encyclopedie.html', 'pts-builder.html']);
+const pages = readdirSync('dist', { recursive: true }).filter(
+    (f) => f.endsWith('.html') && !GENEREES.has(f.replaceAll('\\', '/')),
+);
 const JS = 'public/assets/js';
 const scripts = readdirSync(JS).filter((f) => f.endsWith('.js'));
 const lire = (f) => readFileSync(pages.includes(f) ? join('dist', f) : join(JS, f), 'utf8');

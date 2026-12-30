@@ -570,7 +570,12 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:
 
 
 /* Barre UnDocPourTous (ajoutée par tools/import-pts.mjs) */
-.udpt-bar{max-width:1180px;margin:0 auto;padding:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 13px/1.4 var(--mono);color:var(--muted)}
+.udpt-tete{max-width:1180px;margin:0 auto;padding:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.udpt-langues{display:flex;gap:4px;font:600 13px/1.4 var(--mono)}
+.udpt-langues a{padding:6px 8px;color:var(--muted);text-decoration:none;text-underline-offset:5px}
+.udpt-langues a:hover,.udpt-langues a[aria-current]{color:var(--ink)}
+.udpt-langues a[aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+.udpt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 13px/1.4 var(--mono);color:var(--muted)}
 .udpt-bar a{color:var(--muted);text-decoration:none}
 .udpt-bar a:hover,.udpt-bar a:focus-visible{color:var(--ink);text-decoration:underline}
 .udpt-bar .udpt-home{font-weight:700;color:var(--ink)}
@@ -582,14 +587,16 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:
 .udpt-etat:empty{display:none}
 .udpt-etat a{color:var(--ink);text-decoration:underline}
 </style>
+<!-- Après les liens hreflang, ajoutés par tools/traduire.mjs -->
+<script src="assets/js/langue-auto.js"></script>
 </head>
 <body>
-<nav class="udpt-bar" aria-label="Fil d’Ariane">
+<div class="udpt-tete"><nav class="udpt-bar" aria-label="Fil d’Ariane">
   <a href="index.html" class="udpt-home">UnDocPourTous</a><span aria-hidden="true">/</span>
   <a href="albion.html">Albion Online</a><span aria-hidden="true">/</span>
   <a href="pts.html">Pack ta Small</a><span aria-hidden="true">/</span>
   <span aria-current="page">Builder Ma collection</span>
-</nav>
+</nav></div>
 <p id="pts-outil-etat" class="udpt-etat" role="status" aria-live="polite">Chargement de l’outil…</p>
 <noscript><p class="udpt-etat">Cet outil est réservé aux membres du serveur Pack ta Small : active JavaScript, puis <a href="pts.html">connecte-toi avec Discord</a>.</p></noscript>
 <div id="pts-outil" data-slug="pts-builder-8f2b084e2858" data-parts="1" data-csp-scripts="sha256-HE2dLjlF/RdulnuEhWKoNkUm/6YJdShup+BTGAYiIrQ="></div>
