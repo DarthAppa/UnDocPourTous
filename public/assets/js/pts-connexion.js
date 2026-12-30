@@ -9,26 +9,29 @@ const btn = document.getElementById('pts-go');
 const msg = document.getElementById('pts-msg');
 const params = new URLSearchParams(location.search);
 
-// Destination après connexion : uniquement une page du site (pas d'URL externe)
-const voulu = params.get('retour') || 'pts.html';
-const retour = /^[a-z0-9-]+\.html$/.test(voulu) ? voulu : 'pts.html';
+// Destination après connexion : uniquement une page du site (pas d'URL externe), l'accueil par défaut.
+// Pack ta Small seulement si la connexion a été demandée pour y accéder (?retour=pts…).
+const voulu = params.get('retour') || 'index.html';
+const retour = /^[a-z0-9-]+\.html$/.test(voulu) && voulu !== 'connexion-pts.html' ? voulu : 'index.html';
 const modePts = retour === 'pts.html' || retour.startsWith('pts-'); // outils PTS : appartenance exigée
 
 const dire = (texte) => {
     msg.textContent = texte;
 };
 
-// Connexion générale au site (profil, paiement…) : textes adaptés, rien de spécifique à PTS
-if (!modePts) {
-    document.title = t`Connexion — UnDocPourTous`;
-    document.querySelectorAll('[data-mode]').forEach((el) => {
-        el.hidden = el.dataset.mode !== 'site';
-    });
-    const lienRetour = document.getElementById('pts-retour');
-    if (lienRetour) {
-        lienRetour.href = versPage(retour);
-        lienRetour.textContent = t`← Revenir à la page précédente`;
-    }
+// La page est écrite pour une connexion simple ; l'habillage Pack ta Small n'apparaît que pour ses outils
+document.querySelectorAll('[data-mode]').forEach((el) => {
+    el.hidden = el.dataset.mode !== (modePts ? 'pts' : 'site');
+});
+const lienRetour = document.getElementById('pts-retour');
+if (modePts) {
+    document.title = t`Connexion Pack ta Small — UnDocPourTous`;
+    document.getElementById('cadre-connexion').classList.add('category-pts');
+    lienRetour.href = 'pts.html';
+    lienRetour.textContent = t`← Retour aux outils Pack ta Small`;
+} else if (retour !== 'index.html') {
+    lienRetour.href = versPage(retour);
+    lienRetour.textContent = t`← Revenir à la page précédente`;
 }
 if (params.has('inactif')) dire(t`Tu as été déconnecté après une période d’inactivité. Reconnecte-toi pour continuer.`);
 

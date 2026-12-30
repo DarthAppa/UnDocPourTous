@@ -119,7 +119,8 @@ export default {
         'Your profile cannot be loaded right now. Try again in a moment.',
     'Inactif depuis un moment : déconnexion dans {0} s. Bouge la souris ou touche l’écran pour rester connecté.':
         'You have been inactive for a while: logging out in {0} s. Move the mouse or touch the screen to stay logged in.',
-    'Connexion — UnDocPourTous': 'Log in — UnDocPourTous',
+    'Connexion Pack ta Small — UnDocPourTous': 'Pack ta Small login — UnDocPourTous',
+    '← Retour aux outils Pack ta Small': '← Back to the Pack ta Small tools',
     '← Revenir à la page précédente': '← Back to the previous page',
     'Tu as été déconnecté après une période d’inactivité. Reconnecte-toi pour continuer.':
         'You were logged out after a period of inactivity. Log in again to continue.',

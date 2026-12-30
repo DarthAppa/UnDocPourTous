@@ -136,14 +136,16 @@ function verifierServeur(sb, session) {
     return verifEnCours;
 }
 
-// Lance la connexion Discord ; au retour, l'utilisateur arrive sur connexion-pts.html.
-export async function connexion(retour = 'pts.html') {
-    if (!/^[a-z0-9-]+\.html$/.test(retour)) retour = 'pts.html'; // jamais de redirection hors du site
+// Lance la connexion Discord.
+// - connexion() : connexion simple au site, retour sur la page en cours (auth-modal.js termine la connexion) ;
+// - connexion('pts.html') : passe par connexion-pts.html, qui vérifie le compte puis ouvre la page demandée.
+export async function connexion(retour = null) {
+    if (retour !== null && !/^[a-z0-9-]+\.html$/.test(retour)) retour = 'index.html'; // jamais hors du site
     const sb = await supabase();
     if (!sb) throw erreur('non-configure');
     noterActivite(); // nouvelle session : le compteur d'inactivité repart de zéro
-    const url = new URL('connexion-pts.html', location.href);
-    url.searchParams.set('retour', retour);
+    const url = new URL(retour === null ? location.pathname : 'connexion-pts.html', location.href);
+    if (retour !== null) url.searchParams.set('retour', retour);
     await sb.auth.signInWithOAuth({
         provider: 'discord',
         options: { redirectTo: url.href, scopes: 'identify guilds' },

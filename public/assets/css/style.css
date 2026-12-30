@@ -698,6 +698,10 @@ button.pts-discord {
 }
 
 /* Page de connexion */
+#cadre-connexion [hidden],
+.crumbs [hidden] {
+    display: none;
+}
 .pts-login-panel {
     padding-block: 44px;
 }

@@ -185,6 +185,63 @@ for (const vp of VUES) {
         await p.close();
     }
 
+    // 4 bis. Discord : une connexion simple ramène sur la page de départ, jamais sur Pack ta Small
+    for (const [cas, url, bouton, attendu] of [
+        ['accueil, en-tête', 'index.html', 'a.btn-login', 'index.html'],
+        ['accueil anglais', 'en/index.html', 'a.btn-login', 'en/index.html'],
+        ['pied de page', 'albion.html', 'a.footer-link[href="connexion-pts.html"]', 'albion.html'],
+        ['page de connexion', 'connexion-pts.html', 'a.btn-login', 'connexion-pts.html?retour=index.html'],
+        ['page de connexion, bouton', 'connexion-pts.html', '#pts-go', 'connexion-pts.html?retour=index.html'],
+        ['Pack ta Small, en-tête', 'pts.html', 'a.btn-login', 'pts.html'],
+    ]) {
+        const { p, sorties } = await ouvrir(vp, { url });
+        await p.click(bouton);
+        if (bouton !== '#pts-go') await p.click('[data-fournisseur="discord"]');
+        await p.waitForTimeout(500);
+        const auth = sorties.find((u) => u.includes('/auth/v1/authorize'));
+        const retour = auth && new URL(auth).searchParams.get('redirect_to');
+        t.verif(retour === serveur.url + attendu, `Discord depuis ${cas} : retour sur ${attendu}`);
+        await p.close();
+    }
+    {
+        // Retour de Discord sur l'accueil : on y reste, connecté, et l'appartenance PTS est vérifiée au passage
+        const p = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+        const { appelsFonctions } = await preparer(p, {
+            serveurUrl: serveur.url,
+            cleStockee: true,
+            faux: { session: { ...SESSION, provider_token: 'discord-xyz' } },
+            fonctions: { 'verifier-guilde': { status: 200, body: { membre: true } } },
+        });
+        const vues = [];
+        p.on('framenavigated', (f) => vues.push(new URL(f.url()).pathname));
+        await p.goto(serveur.url + 'index.html?code=abc');
+        await p.waitForURL((u) => !u.search.includes('code'));
+        await p.waitForTimeout(700);
+        t.verif(
+            vues.every((v) => v === '/index.html') && p.url() === serveur.url + 'index.html',
+            `retour de Discord sur l’accueil : on y reste (${vues.join(' ')})`,
+        );
+        t.verif(
+            appelsFonctions.filter((a) => a.nom === 'verifier-guilde').length === 1,
+            'appartenance Pack ta Small vérifiée une fois, sans changer de page',
+        );
+        await p.close();
+    }
+    {
+        // Page de connexion simple : aucun habillage Pack ta Small ; il revient avec ?retour=pts.html
+        const { p } = await ouvrir(vp, { url: 'connexion-pts.html' });
+        const pts = async () => /Discord Pack ta Small →|outils Pack ta Small/.test(await p.innerText('main'));
+        t.verif(
+            !(await pts()) && !(await p.isVisible('.pts-login-logo')) && (await p.title()).startsWith('Connexion —'),
+            'page de connexion simple : sans habillage Pack ta Small',
+        );
+        await p.screenshot({ path: `shots/connexion-simple-${vp.nom}.png` });
+        await p.goto(serveur.url + 'connexion-pts.html?retour=pts.html');
+        await p.locator('.pts-login-logo').waitFor();
+        t.verif(await pts(), 'connexion demandée pour Pack ta Small : habillage et textes Pack ta Small');
+        await p.close();
+    }
+
     // 5. Mot de passe oublié
     {
         const { p, appels } = await ouvrir(vp);

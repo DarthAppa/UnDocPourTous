@@ -6,7 +6,7 @@
 //   retourConnexion(), appelé par entete.js, termine la connexion puis nettoie l'adresse.
 import { PTS_CONFIG as C } from './pts-config.js';
 import { t, ANGLAIS } from './langue.js';
-import { getClient, configure, connexion as connexionDiscord, deconnexion } from './pts-auth.js';
+import { getClient, configure, connexion as connexionDiscord, deconnexion, etat } from './pts-auth.js';
 
 const FOURNISSEURS = [
     {
@@ -169,10 +169,11 @@ function construire() {
             msg(t`Redirection…`);
             try {
                 if (id === 'discord') {
-                    // En ligne l'adresse est « /profil » (adresse.js) : on remet le .html
-                    const dernier = location.pathname.split('/').pop() || 'index';
-                    const page = dernier.endsWith('.html') ? dernier : `${dernier}.html`;
-                    await connexionDiscord(/^[a-z0-9-]+\.html$/.test(page) ? page : 'index.html');
+                    // Connexion simple : on revient sur la page en cours. Sur la page de connexion, qui gère
+                    // elle-même son retour, on garde la page demandée (accueil si aucune).
+                    const surConnexion = /connexion-pts(\.html)?$/.test(location.pathname);
+                    const demandee = new URLSearchParams(location.search).get('retour') || 'index.html';
+                    await connexionDiscord(surConnexion ? demandee : undefined);
                 } else {
                     const sb = await getClient();
                     const { error } = await sb.auth.signInWithOAuth({
@@ -309,6 +310,9 @@ export async function retourConnexion() {
     if (configure) {
         try {
             session = (await (await getClient()).auth.getSession()).data.session;
+            // Retour de Discord : appartenance au serveur Pack ta Small vérifiée au passage, pour que les
+            // outils soient déjà débloqués. En cas d'échec, la personne reste connectée (profil : « Revérifier »).
+            if (session?.provider_token) await etat();
         } catch {
             /* réseau */
         }
