@@ -399,6 +399,7 @@ try {
         const s = (await lignes('authenticated', B, STATS))[0].s;
         verif(
             s.depart === 142 &&
+                s.avant.length === 4 &&
                 s.totaux.find((x) => x[0] === 'site')[1] === 1 &&
                 s.heures.length === 3 &&
                 s.jours.length === 3,

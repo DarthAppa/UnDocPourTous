@@ -112,6 +112,35 @@ const STATS = {
         [jour(3), 'encyclopedie', 5],
     ],
 };
+{
+    const { serie } = await import('../public/assets/js/statistiques.js');
+    const s = {
+        heures: [],
+        jours: [
+            ['2026-12-30', 'site', 21],
+            ['2026-12-30', 'encyclopedie', 2],
+        ],
+        avant: [
+            ['2026-12-26', 4],
+            ['2026-12-29', 77],
+        ],
+    };
+    const le = new Date('2026-12-30T12:00:00Z');
+    const j = serie(s, '7j', ['site', 'encyclopedie'], le);
+    t.verif(
+        j.map((x) => x.valeurs[0]).join() === ',,4,0,0,77,21' && j.map((x) => x.valeurs[1]).join() === ',,,,,,2',
+        'avant le compteur : inscriptions sur la courbe du site seulement',
+    );
+    t.verif(
+        /29 décembre \(inscriptions\)/.test(j[5].nom) && !/inscriptions/.test(j[6].nom),
+        'jours d’inscriptions signalés',
+    );
+    t.verif(serie(s, '12m', ['site'], le).at(-1).valeurs[0] === 102, 'mois : inscriptions et connexions additionnées');
+    t.verif(
+        serie(s, '24h', ['site'], le).every((x) => x.valeurs[0] !== 77),
+        '24 heures : pas d’inscriptions, l’heure est inconnue',
+    );
+}
 const serveur = await demarrer();
 const browser = await chromium.launch();
 try {
