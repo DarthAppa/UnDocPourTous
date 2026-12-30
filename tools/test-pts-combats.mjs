@@ -126,7 +126,7 @@ const COMPTES = [
     { player_id: '1', username: 'principal', last_sync: '2026-12-29T20:00:00Z' },
     { player_id: '2', username: 'second', last_sync: '2026-12-28T20:00:00Z' },
 ];
-const ouvrir = async (vp, tables, combats, session = SESSION) => {
+const ouvrir = async (vp, tables, combats, session = SESSION, page = 'pts-combats.html') => {
     const p = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     p.setDefaultTimeout(15000);
     const erreurs = [];
@@ -135,7 +135,7 @@ const ouvrir = async (vp, tables, combats, session = SESSION) => {
         serveurUrl: serveur.url,
         faux: { session, tables, rpc: { mes_combats: combats } },
     });
-    await p.goto(serveur.url + 'pts-combats.html');
+    await p.goto(serveur.url + page);
     return { p, erreurs, ...outils };
 };
 try {
@@ -186,6 +186,37 @@ try {
             `nom piégé affiché en texte, aucune erreur JS ${erreurs.join(' | ')}`,
         );
         await p.close();
+
+        // Version anglaise : mêmes chiffres, aucun texte français oublié
+        const FR = /[àâçèêëîïôùûœ«]|\b(les|des|une|pour|avec|dans|sur|contre|combats?|armes?|taux|du|au|le)\b/i;
+        const compte = { membres_pts: MEMBRE, pts_accounts: COMPTES };
+        const en = await ouvrir(vp, compte, COMBATS, SESSION, 'en/pts-combats.html');
+        await en.p.waitForSelector('#mc-contenu:not([hidden])');
+        t.verif(
+            (await en.p.textContent('#mc-detail')).startsWith(
+                '34 wins, 26 losses, 1 draw out of 61 fights, from 27 December',
+            ),
+            `EN : bilan « ${await en.p.textContent('#mc-detail')} »`,
+        );
+        const texte = await en.p.evaluate(() => {
+            document.querySelectorAll('details').forEach((x) => (x.open = true));
+            return document.querySelector('main').innerText;
+        });
+        const oublis = texte.split('\n').filter((l) => FR.test(l));
+        t.verif(!oublis.length, `EN : aucun texte français ${oublis.slice(0, 5).join(' | ')}`);
+        t.verif((await en.debordement(vp.width)).ok && !en.erreurs.length, 'EN : rien ne dépasse, aucune erreur JS');
+        await en.p.screenshot({ path: `shots/en_pts-combats-${vp.nom}.png`, fullPage: true });
+        await en.p.close();
+        const enVide = await ouvrir(vp, compte, [], SESSION, 'en/pts-combats.html');
+        await enVide.p.waitForFunction(() =>
+            document.getElementById('mc-statut').textContent.includes('PTS Companion'),
+        );
+        const zip = await enVide.p.getAttribute('#mc-statut a', 'href');
+        t.verif(
+            !FR.test(await enVide.p.textContent('#mc-statut')) && zip.startsWith('../telechargements/'),
+            'EN, sans combat : explication en anglais, lien vers l’extension',
+        );
+        await enVide.p.close();
 
         const vide = await ouvrir(vp, { membres_pts: MEMBRE, pts_accounts: [COMPTES[0]] }, []);
         await vide.p.waitForFunction(() => document.getElementById('mc-statut').textContent.includes('PTS Companion'));

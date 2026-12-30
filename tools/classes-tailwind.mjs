@@ -10,7 +10,12 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const GENEREES = new Set(['pts-encyclopedie.html', 'en/pts-encyclopedie.html', 'pts-builder.html']);
+const GENEREES = new Set([
+    'pts-encyclopedie.html',
+    'en/pts-encyclopedie.html',
+    'pts-builder.html',
+    'en/pts-builder.html',
+]);
 const pages = readdirSync('dist', { recursive: true }).filter(
     (f) => f.endsWith('.html') && !GENEREES.has(f.replaceAll('\\', '/')),
 );

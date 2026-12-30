@@ -32,5 +32,6 @@ jobs:
               - public/pts-encyclopedie.html
               - public/en/pts-encyclopedie.html
               - public/pts-builder.html
+              - public/en/pts-builder.html
               - dist
       - uses: github/codeql-action/analyze@v4

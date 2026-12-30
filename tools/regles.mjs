@@ -6,7 +6,12 @@ import { dirname, posix, join } from 'node:path';
 import { execSync } from 'node:child_process';
 
 const NOM = 'UnDocPourTous';
-const GENEREES = new Set(['pts-encyclopedie.html', 'en/pts-encyclopedie.html', 'pts-builder.html']);
+const GENEREES = new Set([
+    'pts-encyclopedie.html',
+    'en/pts-encyclopedie.html',
+    'pts-builder.html',
+    'en/pts-builder.html',
+]);
 const erreurs = [];
 const alertes = [];
 const err = (f, m) => erreurs.push(`${f} : ${m}`);

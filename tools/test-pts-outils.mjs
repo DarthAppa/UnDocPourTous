@@ -75,7 +75,12 @@ const charge = (c) => {
 
 try {
     console.log('\n[pages publiques : aucun contenu réservé]');
-    for (const page of ['pts-encyclopedie.html', 'en/pts-encyclopedie.html', 'pts-builder.html']) {
+    for (const page of [
+        'pts-encyclopedie.html',
+        'en/pts-encyclopedie.html',
+        'pts-builder.html',
+        'en/pts-builder.html',
+    ]) {
         const c = coquille(page);
         t.verif(
             Boolean(c.slug && c.parts >= 1),
@@ -287,6 +292,64 @@ try {
             t.verif(d.ok, `builder : ${texteDebordement(d)}`);
             t.verif(!erreurs.length, `builder : aucune erreur JS ${erreurs.join(' | ')}`);
             await p.screenshot({ path: `shots/pts-builder-${vp.nom}.png`, fullPage: false });
+            await p.close();
+        }
+
+        // Builder en anglais : même déroulé, aucun texte français oublié (messages, fenêtres, propositions, copie)
+        {
+            const { p, erreurs, debordement } = await ouvrir('en/pts-builder.html', {
+                membres_pts: MEMBRE,
+                collections: COLLECTION,
+            });
+            await p.waitForFunction(() =>
+                document.getElementById('pts-coll-etat').textContent.startsWith('Your collection:'),
+            );
+            const FR =
+                /[àâçèêëîïôùûœ«]|\b(les|des|une|pour|avec|dans|sur|joueurs?|cartes?|étoiles?|équipe|arme|manque|places?)\b/i;
+            const vus = new Set();
+            const lire = async () => {
+                const textes = await p.evaluate(() => [
+                    document.getElementById('pts-coll-etat').textContent,
+                    document.getElementById('pts-outil').innerText,
+                    ...[...document.querySelectorAll('#pts-outil :is([aria-label], [title], [placeholder])')].flatMap(
+                        (e) => ['aria-label', 'title', 'placeholder'].map((a) => e.getAttribute(a) ?? ''),
+                    ),
+                ]);
+                textes
+                    .join('\n')
+                    .split('\n')
+                    .forEach((l) => vus.add(l));
+            };
+            const plein = () => document.querySelectorAll('#terrain .pl:not(.vide)').length === 20;
+            await lire();
+            await p.click('#opti');
+            await p.waitForFunction(() => document.querySelectorAll('#props .prop').length === 3, null, {
+                timeout: 60000,
+            });
+            await lire();
+            await p.click('#props .prop button');
+            await lire();
+            await p.click('#terrain .pl:not(.vide) .plb');
+            await lire();
+            await p.screenshot({ path: `shots/en_pts-builder-fenetre-${vp.nom}.png` });
+            await p.click('#fenC .fh button');
+            await p.click('#terrain .pl:not(.vide) .plx button:last-child');
+            await lire();
+            await p.click('#copier');
+            await p.waitForTimeout(200);
+            await lire();
+            if (await p.isVisible('#fenC textarea')) await p.click('#fenC .fh button');
+            await p.click('#style [data-s="brawl"]');
+            await p.click('#trous');
+            await p.waitForFunction(plein, null, { timeout: 60000 });
+            await lire();
+            const oublis = [...vus].filter((l) => FR.test(l.replace(/Français/g, '')));
+            t.verif(!oublis.length, `builder EN : aucun texte français ${oublis.slice(0, 5).join(' | ')}`);
+            t.verif(!(await p.evaluate(() => window.__xss)), 'builder EN : un nom piégé reste du texte');
+            const d = await debordement(vp.width);
+            t.verif(d.ok, `builder EN : ${texteDebordement(d)}`);
+            t.verif(!erreurs.length, `builder EN : aucune erreur JS ${erreurs.join(' | ')}`);
+            await p.screenshot({ path: `shots/en_pts-builder-${vp.nom}.png`, fullPage: true });
             await p.close();
         }
 

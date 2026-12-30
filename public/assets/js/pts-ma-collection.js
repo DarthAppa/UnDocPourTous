@@ -5,8 +5,9 @@
 // Le builder lui-même (balisage, données, code) est chargé par pts-outil.js : on attend qu'il soit affiché.
 import { etat, maCollection } from './pts-auth.js';
 import { pret } from './pts-outil.js';
+import { t, LOCALE, RACINE } from './langue.js';
 
-const EXTENSION = 'telechargements/pts-companion-0.3.0.zip';
+const EXTENSION = `${RACINE}telechargements/pts-companion-0.3.0.zip`;
 const FORMAT = 3;
 
 const nombre = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -35,11 +36,11 @@ export function preparer(col) {
     return { compte: String(col.player_id ?? ''), cards, enchants };
 }
 
-const dateFr = (d) => {
+const dateLisible = (d) => {
     const x = new Date(d);
     return Number.isNaN(x.getTime())
         ? ''
-        : x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        : x.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 };
 
 function lien(texte, href) {
@@ -60,9 +61,9 @@ async function demarrer() {
     if (!statut || !zone) return;
     const dire = (...morceaux) => statut.replaceChildren(...morceaux);
     const suite = [
-        ', connecte-la à ton compte, puis ouvre ',
+        t`, connecte-la à ton compte, puis ouvre `,
         lien('packtasmall.fr', 'https://www.packtasmall.fr'),
-        ' : tes cartes arrivent ici en moins d’une minute. Recharge ensuite cette page.',
+        t` : tes cartes arrivent ici en moins d’une minute. Recharge ensuite cette page.`,
     ];
     try {
         const e = await etat();
@@ -70,8 +71,8 @@ async function demarrer() {
         const col = await maCollection();
         if (!col?.roster?.length) {
             dire(
-                'Ta collection n’est pas encore là. ',
-                lien('Télécharge l’extension PTS Companion', EXTENSION),
+                t`Ta collection n’est pas encore là. `,
+                lien(t`Télécharge l’extension PTS Companion`, EXTENSION),
                 ...suite,
             );
             return;
@@ -79,25 +80,26 @@ async function demarrer() {
         const donnees = preparer(col);
         if (!donnees) {
             dire(
-                'Ta collection date de la Saison 1 ou vient d’une ancienne version de l’extension. ',
-                lien('Télécharge PTS Companion 0.3', EXTENSION),
+                t`Ta collection date de la Saison 1 ou vient d’une ancienne version de l’extension. `,
+                lien(t`Télécharge PTS Companion 0.3`, EXTENSION),
                 ...suite,
             );
             return;
         }
         if (!donnees.cards.length) {
-            dire('Ta collection a été reçue, mais aucune carte n’a été reconnue. Préviens-nous sur le Discord.');
+            dire(t`Ta collection a été reçue, mais aucune carte n’a été reconnue. Préviens-nous sur le Discord.`);
             return;
         }
         document.getElementById('pts-coll').textContent = JSON.stringify(donnees);
         if (typeof window.__ptsLancer !== 'function') throw new Error('builder absent');
         window.__ptsLancer();
         zone.style.display = '';
-        const maj = dateFr(col.updated_at);
-        dire(`Ta collection : ${donnees.cards.length} cartes${maj ? `, à jour du ${maj}` : ''}.`);
+        const maj = dateLisible(col.updated_at);
+        const n = donnees.cards.length;
+        dire(maj ? t`Ta collection : ${n} cartes, à jour du ${maj}.` : t`Ta collection : ${n} cartes.`);
     } catch {
         zone.style.display = 'none';
-        dire('Impossible de charger ta collection pour le moment. Recharge la page dans un instant.');
+        dire(t`Impossible de charger ta collection pour le moment. Recharge la page dans un instant.`);
     }
 }
 

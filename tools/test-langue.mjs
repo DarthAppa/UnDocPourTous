@@ -131,8 +131,11 @@ console.log('\n[messages des scripts]');
     await p.waitForTimeout(500);
     const pts = await p.locator('main').innerText();
     t.verif(/UNLOCKED/.test(pts) && !FRANCAIS.test(pts), 'page PTS débloquée, en anglais');
-    const outil = await p.locator('a[href$="pts-builder.html"]').first().getAttribute('href');
-    t.verif(outil === '../pts-builder.html', `les outils s’ouvrent depuis /en/ (${outil})`);
+    const outils = await p.$$eval('a.card-link', (l) => l.map((a) => a.getAttribute('href')));
+    t.verif(
+        ['pts-encyclopedie.html', 'pts-builder.html', 'pts-combats.html'].every((h) => outils.includes(h)),
+        `les trois outils s’ouvrent en anglais (${outils.join(' ')})`,
+    );
     await contexte.close();
 }
 
