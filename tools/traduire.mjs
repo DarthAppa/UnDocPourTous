@@ -16,7 +16,7 @@ const DICO = 'src/i18n/en.json';
 const ATTRIBUTS = new Set(['alt', 'title', 'aria-label', 'placeholder', 'data-hint-ouvert']);
 const METAS = new Set(['description', 'og:title', 'og:description']);
 const SUFFIXE = ` — ${SITE.nom}`;
-const aLettres = (t) => /\p{L}/u.test(t.replace(/<[^>]*>|&\w+;/g, ''));
+const aLettres = (t) => t.split(/<[^>]*>|&\w+;/).some((bout) => /\p{L}/u.test(bout)); // hors balises et entités
 const net = (t) => t.replace(/[ \t\r\n]+/g, ' ').trim();
 const att = (n, nom) => n.attrs?.find((a) => a.name === nom)?.value;
 
