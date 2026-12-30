@@ -7,7 +7,7 @@ import { etat, maCollection } from './pts-auth.js';
 import { pret } from './pts-outil.js';
 import { t, LOCALE, RACINE } from './langue.js';
 
-const EXTENSION = `${RACINE}telechargements/pts-companion-0.3.1.zip`;
+const EXTENSION = `${RACINE}telechargements/pts-companion-0.3.2.zip`;
 const FORMAT = 3;
 
 const nombre = (x) => typeof x === 'number' && Number.isFinite(x);

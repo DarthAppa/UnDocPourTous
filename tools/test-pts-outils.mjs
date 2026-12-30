@@ -365,7 +365,7 @@ try {
             const etat = await p.textContent('#pts-coll-etat');
             const zip = await p.getAttribute('#pts-coll-etat a', 'href');
             t.verif(
-                !(await p.isVisible('#builder')) && etat.includes(attendu) && zip.endsWith('pts-companion-0.3.1.zip'),
+                !(await p.isVisible('#builder')) && etat.includes(attendu) && zip.endsWith('pts-companion-0.3.2.zip'),
                 `${nom} : builder masqué, lien vers PTS Companion 0.3`,
             );
             t.verif(!erreurs.length, `${nom} : aucune erreur JS ${erreurs.join(' | ')}`);
