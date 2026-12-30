@@ -287,7 +287,7 @@ async function charger(compte) {
     if (!tous.length) {
         $('mc-contenu').hidden = true;
         const a = el('a', 'pts-link', 'PTS Companion 0.3');
-        a.href = `${RACINE}telechargements/pts-companion-0.3.0.zip`;
+        a.href = `${RACINE}telechargements/pts-companion-0.3.1.zip`;
         const jeu = el('a', 'pts-link', 'packtasmall.fr');
         jeu.href = 'https://www.packtasmall.fr';
         jeu.target = '_blank';
