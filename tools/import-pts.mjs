@@ -39,6 +39,17 @@ const OUTILS = [
         transformer: encyclopedieV3,
     },
     {
+        source: 'Encyclopedie_PTS_V3_en.html', // construite par outils/construire.py --en
+        cible: 'public/en/pts-encyclopedie.html',
+        langue: 'en',
+        slug: 'pts-encyclopedie-en',
+        nom: 'Encyclopedia',
+        titre: 'Pack ta Small Encyclopedia',
+        description:
+            'Pack ta Small V3 encyclopedia: the rules in plain words, Clap and Brawl weapons with their numbers, gear, synergies, special cards, Callers, chests, factions, guilds and tournaments.',
+        transformer: encyclopedieV3,
+    },
+    {
         source: 'Builder_PTS_V3.html',
         cible: 'public/pts-builder.html',
         slug: 'pts-builder',
@@ -69,14 +80,14 @@ function sansEnTete(t, repere) {
     if (!t.includes(repere)) throw new Error(`« ${repere} » introuvable : ce n'est pas la bonne source`);
     return remplacer(
         t,
-        /^<!DOCTYPE html>\n<html lang="fr">\n<meta charset="utf-8">\n<meta name="viewport"[^>]*>\n/,
+        /^<!DOCTYPE html>\n<html lang="(?:fr|en)">\n<meta charset="utf-8">\n<meta name="viewport"[^>]*>\n/,
         '',
         'en-tête du fichier',
     );
 }
 
 function encyclopedieV3(t) {
-    return sansEnTete(t, 'Encyclopédie V3');
+    return sansEnTete(t, t.includes('<html lang="en">') ? 'V3 Encyclopedia' : 'Encyclopédie V3');
 }
 
 function builderV3(t) {
@@ -132,18 +143,34 @@ function separer(corps) {
 
 const sha256 = (texte, format) => createHash('sha256').update(texte, 'utf8').digest(format);
 
+// Outil traduit : choix FR / EN dans la barre (liens remplis par tools/traduire.mjs)
+const TRADUITS = new Set(OUTILS.filter((o) => o.langue === 'en').map((o) => o.cible.split('/').pop()));
+const choixLangue = (outil) =>
+    TRADUITS.has(outil.cible.split('/').pop())
+        ? `
+<div class="udpt-langues" data-langues role="group" aria-label="${outil.langue === 'en' ? 'Site language' : 'Langue du site'}">
+  <a href="#langue-fr" lang="fr" hreflang="fr" data-langue="fr" title="Français">FR</a>
+  <a href="#langue-en" lang="en" hreflang="en" data-langue="en" title="English">EN</a>
+</div>`
+        : '';
+
 function barreSite(outil) {
-    return `<nav class="udpt-bar" aria-label="Fil d’Ariane">
+    return `<div class="udpt-tete"><nav class="udpt-bar" aria-label="${outil.langue === 'en' ? 'Breadcrumb' : 'Fil d’Ariane'}">
   <a href="index.html" class="udpt-home">${SITE.nom}</a><span aria-hidden="true">/</span>
   <a href="albion.html">Albion Online</a><span aria-hidden="true">/</span>
   <a href="pts.html">Pack ta Small</a><span aria-hidden="true">/</span>
   <span aria-current="page">${outil.nom}</span>
-</nav>`;
+</nav>${choixLangue(outil)}</div>`;
 }
 
 const CSS_BARRE = `
 /* Barre UnDocPourTous (ajoutée par tools/import-pts.mjs) */
-.udpt-bar{max-width:1180px;margin:0 auto;padding:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 13px/1.4 var(--mono);color:var(--muted)}
+.udpt-tete{max-width:1180px;margin:0 auto;padding:14px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.udpt-langues{display:flex;gap:4px;font:600 13px/1.4 var(--mono)}
+.udpt-langues a{padding:6px 8px;color:var(--muted);text-decoration:none;text-underline-offset:5px}
+.udpt-langues a:hover,.udpt-langues a[aria-current]{color:var(--ink)}
+.udpt-langues a[aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+.udpt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 13px/1.4 var(--mono);color:var(--muted)}
 .udpt-bar a{color:var(--muted);text-decoration:none}
 .udpt-bar a:hover,.udpt-bar a:focus-visible{color:var(--ink);text-decoration:underline}
 .udpt-bar .udpt-home{font-weight:700;color:var(--ink)}
@@ -191,8 +218,10 @@ for (const outil of OUTILS) {
 
     const extra = (outil.scripts || []).map((s) => `<script type="module" src="${s}"></script>\n`).join('');
     const titre = `${outil.titre} — ${SITE.nom}`;
+    const en = outil.langue === 'en';
+    const racine = en ? '../' : ''; // public/en/ : fichiers du site un dossier plus haut
     const page = `<!DOCTYPE html>
-<html lang="fr">
+<html lang="${en ? 'en' : 'fr'}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -202,19 +231,25 @@ for (const outil of OUTILS) {
 <meta property="og:title" content="${esc(titre)}">
 <meta property="og:description" content="${esc(outil.description)}">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="fr_FR">
+<meta property="og:locale" content="${en ? 'en_GB' : 'fr_FR'}">
 <meta name="robots" content="noindex">
 <!-- Généré par tools/import-pts.mjs depuis ${outil.source} : ne pas modifier à la main -->
 <!-- Page vide : le contenu est réservé aux membres vérifiés du serveur Pack ta Small (table contenus, RLS) -->
-<script src="assets/js/adresse.js"></script>
-<script type="module" src="assets/js/entete.js"></script>
-<script type="module" src="assets/js/pts-outil.js"></script>
+<script src="${racine}assets/js/adresse.js"></script>
+<script type="module" src="${racine}assets/js/entete.js"></script>
+<script type="module" src="${racine}assets/js/pts-outil.js"></script>
 ${extra}${tete}
+<!-- Après les liens hreflang, ajoutés par tools/traduire.mjs -->
+<script src="${racine}assets/js/langue-auto.js"></script>
 </head>
 <body>
 ${barreSite(outil)}
-<p id="pts-outil-etat" class="udpt-etat" role="status" aria-live="polite">Chargement de l’outil…</p>
-<noscript><p class="udpt-etat">Cet outil est réservé aux membres du serveur Pack ta Small : active JavaScript, puis <a href="pts.html">connecte-toi avec Discord</a>.</p></noscript>
+<p id="pts-outil-etat" class="udpt-etat" role="status" aria-live="polite">${en ? 'Loading the tool…' : 'Chargement de l’outil…'}</p>
+<noscript><p class="udpt-etat">${
+        en
+            ? 'This tool is reserved for members of the Pack ta Small server: turn on JavaScript, then <a href="pts.html">log in with Discord</a>.'
+            : 'Cet outil est réservé aux membres du serveur Pack ta Small : active JavaScript, puis <a href="pts.html">connecte-toi avec Discord</a>.'
+    }</p></noscript>
 <div id="pts-outil" data-slug="${slug}" data-parts="${parts}" data-csp-scripts="${hachages}"></div>
 </body>
 </html>
@@ -222,6 +257,7 @@ ${barreSite(outil)}
     // CSP : scripts inline autorisés par hachage, rien d'autre (voir tools/csp.mjs)
     for (const g of gestionnairesInline(page + balisage))
         console.warn(`  ! ${outil.source} : ${g} → bloqué par la CSP, à réécrire en addEventListener`);
+    mkdirSync(dirname(resolve(ROOT, outil.cible)), { recursive: true });
     writeFileSync(resolve(ROOT, outil.cible), appliquerCsp(page, urlSupabase(ROOT)));
     console.log(
         `${outil.source} -> ${outil.cible} (${Math.round(page.length / 1024)} Ko publics) + ${slug} ` +

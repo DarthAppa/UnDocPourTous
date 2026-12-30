@@ -75,7 +75,7 @@ const charge = (c) => {
 
 try {
     console.log('\n[pages publiques : aucun contenu réservé]');
-    for (const page of ['pts-encyclopedie.html', 'pts-builder.html']) {
+    for (const page of ['pts-encyclopedie.html', 'en/pts-encyclopedie.html', 'pts-builder.html']) {
         const c = coquille(page);
         t.verif(
             Boolean(c.slug && c.parts >= 1),
@@ -207,6 +207,37 @@ try {
             t.verif(d.ok, `encyclopédie : ${texteDebordement(d)}`);
             t.verif(!erreurs.length, `encyclopédie : aucune erreur JS ${erreurs.join(' | ')}`);
             await p.screenshot({ path: `shots/pts-encyclopedie-${vp.nom}.png` });
+            await p.close();
+        }
+
+        // Encyclopédie en anglais : mêmes fiches, aucun texte français oublié, choix de langue
+        {
+            const { p, erreurs, debordement } = await ouvrir('en/pts-encyclopedie.html', { membres_pts: MEMBRE });
+            await p.waitForFunction(() => document.querySelector('#pts-outil .p1'));
+            t.verif((await p.$$('#armes article.wf')).length === 78, 'encyclopédie EN : 78 fiches d’armes');
+            await p.fill('#q', 'pulse shock');
+            const n = await p.textContent('#count');
+            t.verif(/^[1-9]\d* sheets?$/.test(n), `encyclopédie EN : sort trouvé par son nom officiel (${n})`);
+            const oublis = await p.evaluate(() =>
+                document
+                    .querySelector('#pts-outil')
+                    .innerText.split('\n')
+                    .filter((l) =>
+                        /[àâçèêëîïôùûœ«]|\b(les|des|une|pour|avec|dans|sur|joueurs?|pendant|recharge)\b/i.test(l),
+                    ),
+            );
+            t.verif(!oublis.length, `encyclopédie EN : aucun texte français ${oublis.slice(0, 3).join(' | ')}`);
+            const liens = await p.$$eval('[data-langue]', (a) => a.map((x) => x.getAttribute('href')).join());
+            t.verif(liens === '../pts-encyclopedie.html,pts-encyclopedie.html', `encyclopédie EN : FR / EN (${liens})`);
+            const d = await debordement(vp.width);
+            t.verif(d.ok, `encyclopédie EN : ${texteDebordement(d)}`);
+            t.verif(!erreurs.length, `encyclopédie EN : aucune erreur JS ${erreurs.join(' | ')}`);
+            await p.screenshot({ path: `shots/en_pts-encyclopedie-${vp.nom}.png` });
+            for (const id of ['armes', 'ch13', 'ch14', 'explorer']) {
+                await p.evaluate((i) => document.getElementById(i).scrollIntoView({ behavior: 'instant' }), id);
+                await p.waitForTimeout(150);
+                await p.screenshot({ path: `shots/en_encyclo-${id}-${vp.nom}.png` });
+            }
             await p.close();
         }
 

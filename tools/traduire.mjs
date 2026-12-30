@@ -6,7 +6,7 @@
 // - Remplit le choix de langue de l'en-tête et ajoute les liens hreflang dans les deux versions.
 // Usage : node tools/traduire.mjs            (lancé par npm run build, avant la CSP)
 //         node tools/traduire.mjs --manque   (liste les phrases sans traduction, au format du dictionnaire)
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { parse } from 'parse5';
 import { SITE } from '../src/site.js';
 import { SANS_ANGLAIS } from '../public/assets/js/langue.js';
@@ -164,9 +164,15 @@ if (process.argv[1]?.endsWith('traduire.mjs')) {
         return cle;
     };
     const toutes = readdirSync(DIST).filter((f) => f.endsWith('.html'));
-    const pages = toutes.filter((f) => !SANS_ANGLAIS.has(f));
+    // Outils dont la version anglaise est fabriquée à part (public/en/, npm run import:pts) : liens de langue seulement
+    const aPart = toutes.filter((f) => existsSync(`public/en/${f}`));
+    const pages = toutes.filter((f) => !SANS_ANGLAIS.has(f) && !aPart.includes(f));
     rmSync(`${DIST}/en`, { recursive: true, force: true });
     mkdirSync(`${DIST}/en`, { recursive: true });
+    for (const p of aPart) {
+        writeFileSync(`${DIST}/en/${p}`, langues(readFileSync(`public/en/${p}`, 'utf8'), p, true));
+        writeFileSync(`${DIST}/${p}`, langues(readFileSync(`public/${p}`, 'utf8'), p, false));
+    }
     for (page of pages) {
         const html = readFileSync(`${DIST}/${page}`, 'utf8');
         const en = transformer(html, traduire)

@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const rapide = process.argv.includes('--rapide');
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-const GENEREES = ['pts-encyclopedie.html', 'pts-builder.html'];
+const GENEREES = ['pts-encyclopedie.html', 'en/pts-encyclopedie.html', 'pts-builder.html'];
 // Pages du site construit : connues seulement après l'étape « Construction du site »
 const pages = () =>
     existsSync('dist')

@@ -5,13 +5,14 @@
 // une ligne modifiée dans la base ne peut rien exécuter d'autre.
 // Exporte `pret` : promesse résolue à true quand l'outil est affiché (false si renvoi vers pts.html).
 import { etat, chargerContenu, surveillerInactivite } from './pts-auth.js';
+import { t } from './langue.js';
 import { compter } from './visites.js';
 
 const VERROU = 'pts.html?verrou=1';
 const zone = document.getElementById('pts-outil');
 const statut = document.getElementById('pts-outil-etat');
-const dire = (t) => {
-    if (statut) statut.textContent = t;
+const dire = (texte) => {
+    if (statut) statut.textContent = texte;
 };
 
 // ---------- Nettoyage du balisage (par prudence : seul l'admin écrit dans la table contenus) ----------
@@ -87,7 +88,7 @@ async function charger() {
         location.replace(VERROU);
         return false;
     }
-    dire('Chargement de l’outil…');
+    dire(t`Chargement de l’outil…`);
     const lignes = await Promise.all(Array.from({ length: parts }, (_, i) => chargerContenu(`${slug}-${i + 1}`)));
     if (lignes.some((l) => !l)) {
         // Pas (ou plus) membre vérifié : la base ne renvoie rien
@@ -125,6 +126,6 @@ async function charger() {
 }
 
 export const pret = charger().catch(() => {
-    dire('Impossible de charger l’outil pour le moment. Recharge la page dans un instant.');
+    dire(t`Impossible de charger l’outil pour le moment. Recharge la page dans un instant.`);
     return false;
 });
