@@ -19,13 +19,17 @@ const HEURE = 3600000;
 const cleJour = (d) => d.toLocaleDateString('sv-SE', { timeZone: PARIS }); // AAAA-MM-JJ
 const fr = (d, o) => d.toLocaleString('fr-FR', { timeZone: PARIS, ...o });
 
-/** Points de la courbe : un par heure, jour ou mois ; null avant le tout premier comptage */
+/**
+ * Points de la courbe : un par heure, jour ou mois ; null avant le tout premier comptage de la page.
+ * stats.avant : inscriptions des jours d'avant le compteur, ajoutées à la seule courbe « Tout le site ».
+ */
 export function serie(stats, periode, pages, maintenant = new Date()) {
     const cases = [];
     const total = new Map();
     const ajouter = (cle, page, n) => total.set(`${cle}|${page}`, (total.get(`${cle}|${page}`) || 0) + Number(n));
     const parHeure = periode === '24h';
     const parMois = periode === '12m';
+    const avant = stats.avant || [];
     if (parHeure) {
         for (const [h, page, n] of stats.heures) ajouter(new Date(h).getTime(), page, n);
         const h0 = Math.floor(maintenant.getTime() / HEURE) * HEURE;
@@ -40,6 +44,7 @@ export function serie(stats, periode, pages, maintenant = new Date()) {
         }
     } else {
         for (const [j, page, n] of stats.jours) ajouter(parMois ? j.slice(0, 7) : j, page, n);
+        for (const [j, n] of avant) ajouter(parMois ? j.slice(0, 7) : j, 'site', n);
         const [a, mo, jo] = cleJour(maintenant).split('-').map(Number);
         for (let i = (parMois ? 12 : periode === '7j' ? 7 : 30) - 1; i >= 0; i--) {
             const d = new Date(Date.UTC(a, mo - 1 - (parMois ? i : 0), parMois ? 1 : jo - i, 12));
@@ -64,10 +69,15 @@ export function serie(stats, periode, pages, maintenant = new Date()) {
               ...(stats.jours.some((x) => x[0] < cleJour(new Date(cases[0].cle))) ? [0] : []),
           )
         : stats.jours.map((x) => (parMois ? x[0].slice(0, 7) : x[0])).sort()[0];
+    const relevees = new Set(parHeure ? [] : avant.map((x) => (parMois ? x[0].slice(0, 7) : x[0])));
+    const debutDe = (p) =>
+        p === 'site' && relevees.size ? [...relevees, ...(debut === undefined ? [] : [debut])].sort()[0] : debut;
     return cases.map((c) => ({
-        nom: c.nom,
+        nom: relevees.has(c.cle) ? `${c.nom} (${parMois ? 'inscriptions comprises' : 'inscriptions'})` : c.nom,
         court: c.court,
-        valeurs: pages.map((p) => (debut === undefined || c.cle < debut ? null : total.get(`${c.cle}|${p}`) || 0)),
+        valeurs: pages.map((p) =>
+            debutDe(p) === undefined || c.cle < debutDe(p) ? null : total.get(`${c.cle}|${p}`) || 0,
+        ),
     }));
 }
 
