@@ -60,6 +60,18 @@ const OUTILS = [
         transformer: builderV3,
         scripts: ['assets/js/pts-ma-collection.js'],
     },
+    {
+        source: 'Builder_PTS_V3_en.html', // construite par outils/construire_builder.py --en
+        cible: 'public/en/pts-builder.html',
+        langue: 'en',
+        slug: 'pts-builder-en',
+        nom: 'My collection builder',
+        titre: 'Pack ta Small V3 Builder',
+        description:
+            'Pack ta Small V3 builder with your own collection: a team of 20 in Clap or Brawl, rules checked live, stars, gear and 3 suggested comps.',
+        transformer: builderV3,
+        scripts: ['../assets/js/pts-ma-collection.js'],
+    },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -91,7 +103,8 @@ function encyclopedieV3(t) {
 }
 
 function builderV3(t) {
-    t = sansEnTete(t, 'Builder V3');
+    const en = t.includes('<html lang="en">');
+    t = sansEnTete(t, en ? 'V3 Builder' : 'Builder V3');
     // Collection de l'auteur retirée : remplie par pts-ma-collection.js pour le joueur connecté
     t = remplacer(
         t,
@@ -103,7 +116,7 @@ function builderV3(t) {
     t = remplacer(
         t,
         '<section id="builder" class="builder">',
-        '<p id="pts-coll-etat" role="status" aria-live="polite">Chargement de ta collection…</p>\n<section id="builder" class="builder" style="display:none">',
+        `<p id="pts-coll-etat" role="status" aria-live="polite">${en ? 'Loading your collection…' : 'Chargement de ta collection…'}</p>\n<section id="builder" class="builder" style="display:none">`,
         'zone du builder',
     );
     t = remplacer(t, '<script>\n', '<script>window.__ptsLancer=function(){\n', 'début du code');

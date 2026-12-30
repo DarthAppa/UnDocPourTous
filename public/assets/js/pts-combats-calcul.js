@@ -1,6 +1,8 @@
 // Calculs de la page « Mes combats » (pts-combats.html). Aucun accès à la page ni au réseau : testé par tools/test-pts-combats.mjs.
 // Un combat = une ligne de la fonction SQL mes_combats (PTS Companion, supabase/v0.4_mes_combats.sql).
 
+import { t } from './langue.js';
+
 export const PEU = 10; // en dessous : trop peu de combats pour afficher une tendance
 const Z = 1.96; // intervalle à 95 %
 
@@ -119,47 +121,47 @@ export function constats(combats) {
         const z = ecart(a.t, b.t);
         out.push({ cle, a, b, z, net: Math.abs(z) >= Z });
     };
-    const f = (t) => combats.filter(t);
+    const f = (garder) => combats.filter(garder);
     comparer(
         'mort',
-        'Premier mort chez lui',
+        t`Premier mort chez lui`,
         f((c) => c.premier_mort === 'lui'),
-        'Premier mort chez toi',
+        t`Premier mort chez toi`,
         f((c) => c.premier_mort === 'moi'),
     );
     comparer(
         'defense',
-        'Personne ne meurt sur son premier engage',
+        t`Personne ne meurt sur son premier engage`,
         f((c) => c.engage_lui && c.engage_lui.morts === 0),
-        'Au moins un mort sur son premier engage',
+        t`Au moins un mort sur son premier engage`,
         f((c) => c.engage_lui && c.engage_lui.morts > 0),
     );
     comparer(
         'attaque',
-        'Ton premier engage tue',
+        t`Ton premier engage tue`,
         f((c) => c.engage_moi && c.engage_moi.morts > 0),
-        'Ton premier engage ne tue personne',
+        t`Ton premier engage ne tue personne`,
         f((c) => c.engage_moi && c.engage_moi.morts === 0),
     );
     comparer(
         'premier',
-        'Tu engages en premier',
+        t`Tu engages en premier`,
         f((c) => c.engage_moi && c.engage_lui && c.engage_moi.t < c.engage_lui.t),
-        'Il engage en premier',
+        t`Il engage en premier`,
         f((c) => c.engage_moi && c.engage_lui && c.engage_lui.t < c.engage_moi.t),
     );
     comparer(
         'style',
-        'Contre un Brawl',
+        t`Contre un Brawl`,
         f((c) => c.lui.style === 'brawl'),
-        'Contre un Clap',
+        t`Contre un Clap`,
         f((c) => c.lui.style === 'clap'),
     );
     comparer(
         'note',
-        'Ton équipe est mieux notée',
+        t`Ton équipe est mieux notée`,
         f((c) => c.moi.note > c.lui.note),
-        'Son équipe est mieux notée',
+        t`Son équipe est mieux notée`,
         f((c) => c.moi.note < c.lui.note),
     );
     return out.sort((x, y) => Math.abs(y.z) - Math.abs(x.z));

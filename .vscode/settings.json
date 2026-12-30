@@ -18,6 +18,7 @@
     "dist": true,
     "public/pts-encyclopedie.html": true,
     "public/en/pts-encyclopedie.html": true,
+    "public/en/pts-builder.html": true,
     "public/pts-builder.html": true,
     "package-lock.json": true
   },

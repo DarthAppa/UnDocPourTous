@@ -4,12 +4,13 @@
 import { etat, mesDonnees, mesCombats, surveillerInactivite } from './pts-auth.js';
 import { PEU, taux, compos, constats, mesArmes, armesAdverses } from './pts-combats-calcul.js';
 import { compter } from './visites.js';
+import { t, ANGLAIS, LOCALE, RACINE } from './langue.js';
 
 const $ = (id) => document.getElementById(id);
 const statut = $('mc-statut');
 const ROLES = { caller: 'Caller', tank: 'Tank', support: 'Support', heal: 'Heal', dps: 'DPS' };
 const STYLES = { clap: 'Clap', brawl: 'Brawl' };
-const RESULTATS = { victoire: 'Victoire', defaite: 'Défaite', nul: 'Nul' };
+const RESULTATS = { victoire: t`Victoire`, defaite: t`Défaite`, nul: t`Nul` };
 const ARMES = {
     arcane_1h: '1H Arcane',
     aria: 'Dawnsong',
@@ -33,7 +34,7 @@ const ARMES = {
     galatines: 'Galatines',
     golem: 'Golem',
     greathammer: 'Greathammer',
-    halberd: 'Hallebarde',
+    halberd: t`Hallebarde`,
     hammer_1h: '1H Hammer',
     heavy_mace: 'Heavy Mace',
     hellfire: 'Hellfire',
@@ -42,7 +43,7 @@ const ARMES = {
     ifb: 'IFB',
     incubus: 'Incubus',
     infernal: 'Infernal',
-    infernal_scythe: 'Faux infernale',
+    infernal_scythe: t`Faux infernale`,
     kingmaker: 'Kingmaker',
     lifecurse: 'Lifecurse',
     lightcaller: 'Lightcaller',
@@ -79,34 +80,35 @@ const el = (balise, classe, ...enfants) => {
     return e;
 };
 const arme = (a) => ARMES[a] || String(a);
-const pct = (p) => `${Math.round(p * 100)} %`;
-const nb = (v, d = 0) => v.toLocaleString('fr-FR', { maximumFractionDigits: d });
-const pluriel = (n, mot) => `${nb(n)} ${mot}${n > 1 ? 's' : ''}`;
-const date = (d, o = { day: 'numeric', month: 'long' }) => new Date(d).toLocaleDateString('fr-FR', o);
+const pct = (p) => `${Math.round(p * 100)}${ANGLAIS ? '%' : ' %'}`;
+const nb = (v, d = 0) => v.toLocaleString(LOCALE, { maximumFractionDigits: d });
+const pluriel = (n, un, plusieurs) => `${nb(n)} ${n > 1 || (ANGLAIS && n !== 1) ? plusieurs : un}`;
+const combats = (n) => pluriel(n, t`combat`, t`combats`);
+const date = (d, o = { day: 'numeric', month: 'long' }) => new Date(d).toLocaleDateString(LOCALE, o);
 
 // ---------- Une ligne de taux : nom, repère visuel (0 à 100 %, trait à 50 %), chiffres ----------
-function ligne(nom, t, precision) {
-    const tr = el('tr', t.n < PEU ? 'mc-peu' : '');
+function ligne(nom, tx, precision) {
+    const tr = el('tr', tx.n < PEU ? 'mc-peu' : '');
     const th = el('th', '', nom);
     th.scope = 'row';
     if (precision) th.append(el('small', '', precision));
     const piste = el('div', 'mc-piste');
     piste.setAttribute('aria-hidden', 'true');
-    if (t.n >= PEU) {
+    if (tx.n >= PEU) {
         const barre = el('i', 'mc-marge');
-        barre.style.left = `${t.bas * 100}%`;
-        barre.style.width = `${(t.haut - t.bas) * 100}%`;
+        barre.style.left = `${tx.bas * 100}%`;
+        barre.style.width = `${(tx.haut - tx.bas) * 100}%`;
         const point = el('i', 'mc-point');
-        point.style.left = `${t.p * 100}%`;
+        point.style.left = `${tx.p * 100}%`;
         piste.append(barre, point);
     }
     const chiffre =
-        t.n < PEU
-            ? [el('b', '', '—'), el('small', '', t.n ? `${pluriel(t.n, 'combat')}, trop peu` : 'aucun combat')]
+        tx.n < PEU
+            ? [el('b', '', '—'), el('small', '', tx.n ? t`${combats(tx.n)}, trop peu` : t`aucun combat`)]
             : [
-                  el('b', '', pct(t.p)),
-                  el('small', '', pluriel(t.n, 'combat')),
-                  el('small', '', `marge : ${Math.round(t.bas * 100)} à ${pct(t.haut)}`),
+                  el('b', '', pct(tx.p)),
+                  el('small', '', combats(tx.n)),
+                  el('small', '', t`marge : ${Math.round(tx.bas * 100)} à ${pct(tx.haut)}`),
               ];
     tr.append(th, el('td', 'mc-vis', piste), el('td', 'mc-chiffre', ...chiffre));
     return tr;
@@ -116,7 +118,7 @@ function tableau(legende, lignes) {
     const tete = el(
         'tr',
         '',
-        ...['Cas', 'Repère', 'Taux de victoire'].map((x) => Object.assign(el('th', '', x), { scope: 'col' })),
+        ...[t`Cas`, t`Repère`, t`Taux de victoire`].map((x) => Object.assign(el('th', '', x), { scope: 'col' })),
     );
     return el('table', 'mc-table', c, el('thead', 'sr-only', tete), el('tbody', '', ...lignes));
 }
@@ -137,17 +139,19 @@ function rendre() {
     if (!L.length) return;
 
     // 1. Bilan
-    const t = taux(L);
-    $('mc-taux').textContent = pct(t.p);
+    const tx = taux(L);
+    $('mc-taux').textContent = pct(tx.p);
+    const bilan = [pluriel(tx.v, t`victoire`, t`victoires`), pluriel(tx.d, t`défaite`, t`défaites`)];
+    if (tx.nuls) bilan.push(pluriel(tx.nuls, t`nul`, t`nuls`));
     $('mc-detail').textContent =
-        `${pluriel(t.v, 'victoire')}, ${pluriel(t.d, 'défaite')}${t.nuls ? `, ${pluriel(t.nuls, 'nul')}` : ''} sur ${pluriel(t.n, 'combat')}, du ${date(L.at(-1).le)} au ${date(L[0].le)}.`;
+        t`${bilan.join(', ')} sur ${combats(tx.n)}, du ${date(L.at(-1).le)} au ${date(L[0].le)}.`;
     const duels = [];
     for (const m of ['clap', 'brawl'])
         for (const a of ['clap', 'brawl']) {
             const l = L.filter((c) => c.moi.style === m && c.lui.style === a);
-            if (l.length) duels.push(ligne(`${STYLES[m]} contre ${STYLES[a]}`, taux(l)));
+            if (l.length) duels.push(ligne(t`${STYLES[m]} contre ${STYLES[a]}`, taux(l)));
         }
-    remplir('mc-duels', tableau('Taux de victoire selon les styles', duels));
+    remplir('mc-duels', tableau(t`Taux de victoire selon les styles`, duels));
 
     // 2. Ce qui ressort
     const C = constats(L);
@@ -158,17 +162,17 @@ function rendre() {
             el(
                 'div',
                 'mc-constat',
-                tableau(`${c.a.nom} ou ${c.b.nom}`, [ligne(c.a.nom, c.a.t), ligne(c.b.nom, c.b.t)]),
+                tableau(t`${c.a.nom} ou ${c.b.nom}`, [ligne(c.a.nom, c.a.t), ligne(c.b.nom, c.b.t)]),
             ),
         ),
     );
     const flous = C.filter((c) => !c.net).map(
-        (c) => `${c.a.nom.toLowerCase()} (${pct(c.a.t.p)}) ou ${c.b.nom.toLowerCase()} (${pct(c.b.t.p)})`,
+        (c) => t`${c.a.nom.toLowerCase()} (${pct(c.a.t.p)}) ou ${c.b.nom.toLowerCase()} (${pct(c.b.t.p)})`,
     );
     $('mc-flou').textContent = !C.length
-        ? `Il faut au moins ${PEU} combats dans chaque cas pour comparer. Continue à jouer, ça viendra.`
-        : (nets.length ? '' : 'Aucun écart net pour l’instant. ') +
-          (flous.length ? `Écart trop faible pour conclure : ${flous.join(' ; ')}.` : '');
+        ? t`Il faut au moins ${PEU} combats dans chaque cas pour comparer. Continue à jouer, ça viendra.`
+        : (nets.length ? '' : t`Aucun écart net pour l’instant. `) +
+          (flous.length ? t`Écart trop faible pour conclure : ${flous.join(ANGLAIS ? '; ' : ' ; ')}.` : '');
 
     // 3. Compos (toujours calculées sur les deux styles adverses, le détail est dans la carte)
     const G = compos(L);
@@ -186,9 +190,9 @@ function rendre() {
             const n = noms.get(base);
             const puces = g.dps.map(([a, k]) => el('li', 'chip chip-pts', `${k > 1 ? `${k} ` : ''}${arme(a)}`));
             const contre = (s) => taux(g.combats.filter((c) => c.lui.style === s));
-            const lignes = [ligne('En tout', taux(g.combats))];
+            const lignes = [ligne(t`En tout`, taux(g.combats))];
             if (!filtre.style)
-                lignes.push(ligne('Contre un Brawl', contre('brawl')), ligne('Contre un Clap', contre('clap')));
+                lignes.push(ligne(t`Contre un Brawl`, contre('brawl')), ligne(t`Contre un Clap`, contre('clap')));
             const d = date(g.debut);
             const fin = date(g.fin);
             return el(
@@ -198,19 +202,18 @@ function rendre() {
                 el(
                     'p',
                     'mc-note',
-                    `${STYLES[g.style]} · ${d === fin ? `le ${d}` : `du ${d} au ${fin}`}${i === 0 ? ' · ta dernière compo' : ''}`,
+                    `${STYLES[g.style]} · ${d === fin ? t`le ${d}` : t`du ${d} au ${fin}`}${i === 0 ? t` · ta dernière compo` : ''}`,
                 ),
                 el('ul', 'flex flex-wrap gap-2', ...puces),
-                tableau(`Taux de victoire de la compo ${base}`, lignes),
+                tableau(t`Taux de victoire de la compo ${base}`, lignes),
             );
         }),
     );
     const restes = G.length - gardees.length;
-    $('mc-compos-note').textContent =
-        'Deux combats comptent pour la même compo si 3 armes au plus ont changé.' +
-        (restes
-            ? ` ${pluriel(restes, 'autre')} compo${restes > 1 ? 's' : ''} avec trop peu de combats ${restes > 1 ? 'sont masquées' : 'est masquée'}.`
-            : '');
+    const note = [t`Deux combats comptent pour la même compo si 3 armes au plus ont changé.`];
+    if (restes === 1) note.push(t`1 autre compo avec trop peu de combats est masquée.`);
+    if (restes > 1) note.push(t`${restes} autres compos avec trop peu de combats sont masquées.`);
+    $('mc-compos-note').textContent = note.join(' ');
 
     // 4. Armes
     const A = mesArmes(L).filter((x) => x.avec.n >= PEU);
@@ -220,18 +223,22 @@ function rendre() {
             .map((r) => [r, A.filter((x) => x.role === r).sort((x, y) => y.avec.p - x.avec.p)])
             .filter(([, l]) => l.length)
             .map(([r, l], i) => {
-                const d = el('details', 'mc-role', el('summary', '', `${ROLES[r]} · ${pluriel(l.length, 'arme')}`));
+                const d = el(
+                    'details',
+                    'mc-role',
+                    el('summary', '', `${ROLES[r]} · ${pluriel(l.length, t`arme`, t`armes`)}`),
+                );
                 d.open = i === 0;
                 d.append(
                     tableau(
-                        `Taux de victoire avec chaque arme, ${ROLES[r]}`,
+                        t`Taux de victoire avec chaque arme, ${ROLES[r]}`,
                         l.map((x) => {
-                            const sans = x.sans.n >= PEU ? `sans elle : ${pct(x.sans.p)}` : 'presque toujours jouée';
+                            const sans = x.sans.n >= PEU ? t`sans elle : ${pct(x.sans.p)}` : t`presque toujours jouée`;
                             const force =
                                 r === 'heal'
-                                    ? `${nb(x.soins)} soins`
+                                    ? t`${nb(x.soins)} soins`
                                     : r === 'dps'
-                                      ? `${nb(x.degats)} dégâts, ${nb(x.kills, 1)} kill`
+                                      ? t`${nb(x.degats)} dégâts, ${nb(x.kills, 1)} kill`
                                       : '';
                             return ligne(arme(x.arme), x.avec, [sans, force].filter(Boolean).join(' · '));
                         }),
@@ -240,12 +247,12 @@ function rendre() {
                 return d;
             }),
     );
-    if (!A.length) remplir('mc-armes', el('p', 'mc-note', 'Trop peu de combats pour comparer les armes.'));
+    if (!A.length) remplir('mc-armes', el('p', 'mc-note', t`Trop peu de combats pour comparer les armes.`));
     const V = armesAdverses(L);
     const adv = (l) => l.map((x) => ligne(arme(x.arme), x.t, ROLES[x.role] || ''));
     if (V.length >= 6) {
-        remplir('mc-dures', tableau('Armes adverses les plus difficiles', adv(V.slice(0, 5))));
-        remplir('mc-faciles', tableau('Armes adverses les plus faciles', adv(V.slice(-5).reverse())));
+        remplir('mc-dures', tableau(t`Armes adverses les plus difficiles`, adv(V.slice(0, 5))));
+        remplir('mc-faciles', tableau(t`Armes adverses les plus faciles`, adv(V.slice(-5).reverse())));
     }
     $('mc-adverses').hidden = V.length < 6;
 
@@ -254,20 +261,17 @@ function rendre() {
         'mc-derniers',
         ...L.slice(0, 10).map((c) => {
             const kills = (l) => l.reduce((s, x) => s + (Number(x[5]) || 0), 0);
+            const rival = c.lui.nom || t`adversaire`;
             const morts = c.cartes.reduce((s, x) => s + (Number(x[6]) || 0), 0);
             return el(
                 'li',
                 `mc-combat mc-${c.res}`,
                 el('b', '', RESULTATS[c.res] || c.res),
-                el(
-                    'span',
-                    '',
-                    `${STYLES[c.moi.style] || ''} contre ${c.lui.nom || 'adversaire'} (${STYLES[c.lui.style] || '?'})`,
-                ),
+                el('span', '', t`${STYLES[c.moi.style] || ''} contre ${rival} (${STYLES[c.lui.style] || '?'})`),
                 el(
                     'small',
                     '',
-                    `${pluriel(kills(c.cartes), 'kill')}, ${pluriel(morts, 'mort')} · ${date(c.le, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`,
+                    `${pluriel(kills(c.cartes), 'kill', 'kills')}, ${pluriel(morts, t`mort`, t`morts`)} · ${date(c.le, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`,
                 ),
             );
         }),
@@ -276,28 +280,30 @@ function rendre() {
 
 // ---------- Chargement ----------
 async function charger(compte) {
-    statut.textContent = 'Lecture de tes combats…';
+    statut.textContent = t`Lecture de tes combats…`;
     tous = (await mesCombats(compte)).filter(
         (c) => c && Array.isArray(c.cartes) && Array.isArray(c.adverses) && c.moi && c.lui,
     );
     if (!tous.length) {
         $('mc-contenu').hidden = true;
         const a = el('a', 'pts-link', 'PTS Companion 0.3');
-        a.href = 'telechargements/pts-companion-0.3.0.zip';
+        a.href = `${RACINE}telechargements/pts-companion-0.3.0.zip`;
         const jeu = el('a', 'pts-link', 'packtasmall.fr');
         jeu.href = 'https://www.packtasmall.fr';
         jeu.target = '_blank';
         jeu.rel = 'noopener';
         statut.replaceChildren(
-            'Pas encore de combat ici. Installe l’extension ',
+            t`Pas encore de combat ici. Installe l’extension `,
             a,
-            ', connecte-la à ton compte, puis laisse ',
+            t`, connecte-la à ton compte, puis laisse `,
             jeu,
-            ' ouvert : tes combats classés arrivent par paquets de 20 toutes les 3 minutes.',
+            t` ouvert : tes combats classés arrivent par paquets de 20 toutes les 3 minutes.`,
         );
         return;
     }
-    statut.textContent = `${pluriel(tous.length, 'combat')} classé${tous.length > 1 ? 's' : ''} V3, le dernier le ${date(tous[0].le, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
+    const dernier = date(tous[0].le, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const classes = pluriel(tous.length, t`combat classé`, t`combats classés`);
+    statut.textContent = t`${classes} V3, le dernier le ${dernier}.`;
     $('mc-contenu').hidden = false;
     rendre();
 }
@@ -325,12 +331,12 @@ async function demarrer() {
         );
         $('mc-comptes').hidden = comptes.length < 2;
         const echec = () =>
-            (statut.textContent = 'Impossible de lire tes combats pour le moment. Recharge la page dans un instant.');
+            (statut.textContent = t`Impossible de lire tes combats pour le moment. Recharge la page dans un instant.`);
         choix.addEventListener('change', () => charger(choix.value).catch(echec));
         await charger(comptes[0]?.player_id);
     } catch {
         $('mc-contenu').hidden = true;
-        statut.textContent = 'Impossible de lire tes combats pour le moment. Recharge la page dans un instant.';
+        statut.textContent = t`Impossible de lire tes combats pour le moment. Recharge la page dans un instant.`;
     }
 }
 demarrer();
