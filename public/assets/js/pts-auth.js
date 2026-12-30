@@ -5,6 +5,7 @@
 // - Profil, accès Premium, contenus réservés, Edge Functions, export et suppression du compte.
 // La base ne laisse lire à chacun que ses propres lignes (RLS).
 import { PTS_CONFIG as C } from './pts-config.js';
+import { t } from './langue.js';
 
 const CLIENT = '../vendor/supabase.mjs'; // client Supabase servi par le site (pas de CDN)
 const REF = (() => {
@@ -50,7 +51,7 @@ async function sessionCourante() {
 
 function pseudo(user) {
     const m = user?.user_metadata || {};
-    return m.custom_claims?.global_name || m.full_name || m.name || m.user_name || 'joueur';
+    return m.custom_claims?.global_name || m.full_name || m.name || m.user_name || t`joueur`;
 }
 
 // Erreur normalisée : e.code ∈ non-configure, non-connecte, refuse, indisponible,
@@ -439,7 +440,7 @@ function afficherAvertissement(secondes) {
             'box-shadow:0 10px 30px rgba(0,0,0,.6);font:600 14px/1.4 Inter,system-ui,sans-serif;text-align:center';
         document.body.appendChild(bandeau);
     }
-    bandeau.textContent = `Inactif depuis un moment : déconnexion dans ${secondes} s. Bouge la souris ou touche l’écran pour rester connecté.`;
+    bandeau.textContent = t`Inactif depuis un moment : déconnexion dans ${secondes} s. Bouge la souris ou touche l’écran pour rester connecté.`;
 }
 function cacherAvertissement() {
     if (bandeau) {

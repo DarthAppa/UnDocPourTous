@@ -65,6 +65,50 @@ body {
 .nav-link:hover {
     color: var(--mint);
 }
+/* Choix de la langue (en-tête) : FR | EN, la langue en cours est soulignée */
+.langues {
+    display: flex;
+    align-items: center;
+}
+.langues a {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+    transition: color 0.2s;
+}
+.langues a:hover {
+    color: var(--text-main);
+}
+.langues a[aria-current='true'] {
+    color: var(--mint);
+    text-decoration-line: underline;
+}
+@media (max-width: 479px) {
+    /* logo, langue, connexion et menu tiennent sur une ligne dès 360 px */
+    .site-header .wrap {
+        gap: 6px;
+        padding-inline: 14px;
+    }
+    .site-header .wrap > a {
+        gap: 8px;
+    }
+    .site-header .wrap > a span {
+        font-size: 15px;
+    }
+    .langues a {
+        min-width: 28px;
+    }
+    .site-header .btn-login {
+        padding-inline: 11px;
+    }
+}
 .btn-login {
     display: inline-flex;
     align-items: center;

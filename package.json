@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/build-css.mjs && node tools/dev.mjs",
-    "build": "node tools/build-css.mjs && astro build && node tools/csp.mjs",
+    "build": "node tools/build-css.mjs && astro build && node tools/traduire.mjs && node tools/csp.mjs",
     "serve": "node tools/serve.mjs",
     "shot": "node tools/screenshot.mjs",
     "import:pts": "node tools/import-pts.mjs",
@@ -18,7 +18,7 @@
     "verif:rapide": "node tools/verif.mjs --rapide",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint . && stylelint \"**/*.css\" && html-validate dist/*.html",
+    "lint": "eslint . && stylelint \"**/*.css\" && html-validate dist/*.html dist/en/*.html",
     "lint:fix": "eslint . --fix && stylelint \"**/*.css\" --fix",
     "regles": "node tools/regles.mjs",
     "prepare": "simple-git-hooks",
@@ -32,7 +32,8 @@
     "publier:contenu": "node tools/publier-contenu.mjs",
     "publier:pts": "node tools/publier-pts.mjs",
     "emails": "node tools/emails.mjs",
-    "emails:publier": "node tools/emails.mjs --publier"
+    "emails:publier": "node tools/emails.mjs --publier",
+    "test:langue": "node tools/test-langue.mjs"
   },
   "simple-git-hooks": {
     "pre-push": "npm run --if-present verif"
@@ -45,6 +46,7 @@
     "eslint": "^10.12.0",
     "globals": "^17.13.0",
     "html-validate": "^11.16.2",
+    "parse5": "^8.1.1",
     "pg": "^8.23.1",
     "playwright": "^1.48.0",
     "prettier": "^3.9.10",

@@ -2,6 +2,7 @@
 // Aucun appel réseau : on regarde seulement si la session Supabase est enregistrée dans ce navigateur.
 // (La session peut avoir expiré : profil.html renverra alors vers la connexion.)
 import { PTS_CONFIG as C } from './pts-config.js';
+import { t } from './langue.js';
 
 // Anti-clickjacking : GitHub Pages ne permet pas l'en-tête frame-ancestors, donc si le site est
 // affiché dans le cadre d'une autre page, on le masque (personne ne peut faire cliquer à notre place).
@@ -42,13 +43,13 @@ if (!pageConnexionPts && (retour.has('code') || retour.has('error_description'))
 if (sessionEnregistree()) {
     document.querySelectorAll('a.btn-login').forEach((a) => {
         a.href = 'profil.html';
-        a.setAttribute('aria-label', 'Mon profil');
+        a.setAttribute('aria-label', t`Mon profil`);
         const texte = a.querySelector('span');
-        if (texte) texte.textContent = 'Mon profil';
+        if (texte) texte.textContent = t`Mon profil`;
     });
     document.querySelectorAll('a.footer-link[href="connexion-pts.html"]').forEach((a) => {
         a.href = 'profil.html';
-        a.textContent = 'Mon profil';
-        a.setAttribute('aria-label', 'Mon profil');
+        a.textContent = t`Mon profil`;
+        a.setAttribute('aria-label', t`Mon profil`);
     });
 }
