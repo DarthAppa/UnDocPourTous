@@ -28,7 +28,7 @@ if (!pageConnexionPts && (retour.has('code') || retour.has('error_description'))
     // Le clic est pris tout de suite, même si la fenêtre n'est pas encore chargée ; si le chargement
     // échoue (réseau), on suit le lien normal vers la page de connexion.
     const fenetre = import('./auth-modal.js');
-    document.querySelectorAll('a.btn-login').forEach((a) =>
+    document.querySelectorAll('a.btn-login, a.footer-link[href="connexion-pts.html"]').forEach((a) =>
         a.addEventListener('click', async (e) => {
             e.preventDefault();
             try {

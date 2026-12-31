@@ -119,7 +119,8 @@ export default {
         'Your profile cannot be loaded right now. Try again in a moment.',
     'Inactif depuis un moment : déconnexion dans {0} s. Bouge la souris ou touche l’écran pour rester connecté.':
         'You have been inactive for a while: logging out in {0} s. Move the mouse or touch the screen to stay logged in.',
-    'Connexion — UnDocPourTous': 'Log in — UnDocPourTous',
+    'Connexion Pack ta Small — UnDocPourTous': 'Pack ta Small login — UnDocPourTous',
+    '← Retour aux outils Pack ta Small': '← Back to the Pack ta Small tools',
     '← Revenir à la page précédente': '← Back to the previous page',
     'Tu as été déconnecté après une période d’inactivité. Reconnecte-toi pour continuer.':
         'You were logged out after a period of inactivity. Log in again to continue.',
@@ -152,8 +153,8 @@ export default {
     'Connecté avec Discord : les outils sont débloqués.': 'Logged in with Discord: the tools are unlocked.',
     'Outils réservés aux membres du Discord Pack ta Small : connecte-toi avec Discord pour les débloquer.':
         'Tools reserved for members of the Pack ta Small Discord: log in with Discord to unlock them.',
-    'Aucune donnée PTS pour l’instant. Installe <b>PTS Companion</b> (<a href="{0}telechargements/pts-companion-0.3.1.zip" download>télécharger l’extension</a>) puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.':
-        'No PTS data yet. Install <b>PTS Companion</b> (<a href="{0}telechargements/pts-companion-0.3.1.zip" download>download the extension</a>), then open packtasmall.fr: your collection and your fights will show up here on their own.',
+    'Aucune donnée PTS pour l’instant. Installe <b>PTS Companion</b> (<a href="{0}telechargements/pts-companion-0.3.2.zip" download>télécharger l’extension</a>) puis ouvre packtasmall.fr : ta collection et tes combats arriveront ici tout seuls.':
+        'No PTS data yet. Install <b>PTS Companion</b> (<a href="{0}telechargements/pts-companion-0.3.2.zip" download>download the extension</a>), then open packtasmall.fr: your collection and your fights will show up here on their own.',
     'Collection : <b>{0} cartes</b> (mise à jour le {1}) · Combats V3 : <b>{2}</b>':
         'Collection: <b>{0} cards</b> (updated on {1}) · V3 fights: <b>{2}</b>',
     'Chargement de l’outil…': 'Loading the tool…',

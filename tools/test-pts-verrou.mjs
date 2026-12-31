@@ -68,7 +68,7 @@ try {
             'ancien cache local « pts-acces » purgé au chargement (plus de source de vérité locale)',
         );
         verif(
-            (await p.getAttribute('#pts-login', 'href')) === 'connexion-pts.html',
+            (await p.getAttribute('#pts-login', 'href')) === 'connexion-pts.html?retour=pts.html',
             'le bouton mène à la page de connexion',
         );
         await p.screenshot({ path: `shots/pts-verrouille-${vp.nom}.png`, fullPage: true });
@@ -201,7 +201,7 @@ try {
         }
 
         // 5. Page de connexion (Supabase configuré) : le clic part vers l'autorisation Discord de Supabase
-        await p.goto(serveur.url + 'connexion-pts.html', { waitUntil: 'networkidle' });
+        await p.goto(serveur.url + 'connexion-pts.html?retour=pts.html', { waitUntil: 'networkidle' });
         await p.screenshot({ path: `shots/connexion-pts-${vp.nom}.png`, fullPage: true }); // avant le clic (la page est quittée ensuite)
         const largeur = await debordement(vp.width);
         const depart = p
@@ -213,6 +213,7 @@ try {
         const req = await depart;
         verif(
             !!req &&
+                new URL(new URL(req.url()).searchParams.get('redirect_to')).search === '?retour=pts.html' &&
                 new URL(req.url()).searchParams.get('provider') === 'discord' &&
                 new URL(new URL(req.url()).searchParams.get('redirect_to')).pathname.endsWith('/connexion-pts.html'),
             'connexion : le bouton lance l’autorisation Discord avec retour sur connexion-pts.html',

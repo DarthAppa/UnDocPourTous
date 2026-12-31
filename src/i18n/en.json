@@ -253,8 +253,6 @@
   "Connexions chiffrées (HTTPS), mots de passe chiffrés, accès à la base limité par des règles par joueur, politique de sécurité du contenu stricte sur toutes les pages, déconnexion des sessions inactives. Une faille ? Voir <1>security.txt</1>.": "Encrypted connections (HTTPS), encrypted passwords, database access limited by per-player rules, strict content security policy on every page, inactive sessions logged out. Found a vulnerability? See <1>security.txt</1>.",
   "Modifications": "Changes",
   "Cette politique peut évoluer avec le site (nouvel outil, nouveau prestataire). La date en haut de page indique la dernière version. En cas de changement important, tu seras prévenu par e-mail ou sur le site.": "This policy may change along with the site (new tool, new provider). The date at the top of the page shows the latest version. For any significant change, you will be notified by email or on the site.",
-  "Connexion Pack ta Small": "Pack ta Small login",
-  "Connexion Discord pour débloquer les outils Pack ta Small : encyclopédie complète et builder général, réservés aux membres du serveur.": "Discord login to unlock the Pack ta Small tools: full encyclopedia and general builder, reserved for server members.",
   "Connexion avec Discord": "Log in with Discord",
   "Connecte-toi avec ton compte Discord pour débloquer l’Encyclopédie et le Builder général. Ils sont réservés aux membres du serveur Pack ta Small.": "Log in with your Discord account to unlock the Encyclopedia and the Builder. They are reserved for members of the Pack ta Small server.",
   "Connecte-toi avec ton compte Discord pour accéder à ton profil UnDocPourTous, à ton abonnement Premium et aux outils réservés.": "Log in with your Discord account to access your UnDocPourTous profile, your Premium subscription and the members’ tools.",
@@ -262,7 +260,6 @@
   "Pas encore sur le serveur ? Rejoindre le Discord Pack ta Small →": "Not on the server yet? Join the Pack ta Small Discord →",
   "Ce que Discord nous transmet : ton pseudo, ton avatar, ton e-mail et la liste de tes serveurs. La liste des serveurs sert uniquement à vérifier, côté serveur, si tu es membre de Pack ta Small.": "What Discord sends us: your username, avatar, email and server list. The server list is only used to check, on the server side, whether you are a member of Pack ta Small.",
   "Aucun mot de passe ne passe par UnDocPourTous, et rien n’est publié en ton nom.": "No password goes through UnDocPourTous, and nothing is posted on your behalf.",
-  "← Retour aux outils Pack ta Small": "← Back to the Pack ta Small tools",
   "Outils gratuits pour joueurs": "Free tools for players",
   "Outils gratuits pour Albion Online, Path of Exile et World of Warcraft : moins de recherche, plus de jeu.": "Free tools for Albion Online, Path of Exile and World of Warcraft: less searching, more playing.",
   "MOINS DE RECHERCHE. PLUS DE JEU.": "LESS SEARCHING. MORE PLAYING.",
@@ -387,5 +384,7 @@
   "<1>Le point</1> est ton taux de victoire, <2>la barre</2> est la marge d’erreur : ton vrai niveau est très probablement dedans. Plus tu joues, plus elle rétrécit. Le trait au milieu marque 50 %.": "<1>The dot</1> is your win rate, <2>the bar</2> is the margin of error: your true level is very likely inside it. The more you play, the narrower it gets. The line in the middle marks 50%.",
   "Un nul compte pour une demi-victoire. Seuls les combats classés sont pris en compte.": "A draw counts as half a win. Only ranked fights are included.",
   "Une différence n’est affichée que si le hasard l’explique mal. Ce n’est pas une preuve : tes compos et tes adversaires changent en même temps.": "A difference is only shown when chance alone is an unlikely explanation. It is not proof: your comps and your opponents change at the same time.",
-  "Tes 500 derniers combats sont gardés. L’équipement n’est pas dans les fiches du jeu.": "Your last 500 fights are kept. Gear is not included in the game’s reports."
+  "Tes 500 derniers combats sont gardés. L’équipement n’est pas dans les fiches du jeu.": "Your last 500 fights are kept. Gear is not included in the game’s reports.",
+  "Connexion à UnDocPourTous avec Discord : profil, abonnement Premium et outils réservés aux membres.": "Log in to UnDocPourTous with Discord: profile, Premium subscription and members’ tools.",
+  "← Revenir à l’accueil": "← Back to home"
 }
